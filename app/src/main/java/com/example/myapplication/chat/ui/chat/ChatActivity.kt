@@ -8,18 +8,18 @@ import com.example.myapplication.BaseActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.example.myapplication.R
-import com.example.myapplication.SharedCategoriesViewModel
 import com.example.myapplication.chat.model.Conversation
 import com.example.myapplication.chat.model.ReportTargetType
 import com.example.myapplication.chat.utils.DateUtils
 import com.example.myapplication.chat.utils.LastSentManager
 import com.example.myapplication.chat.utils.Result
 import com.example.myapplication.databinding.ActivityChatBinding
-import com.example.myapplication.utils.HomeHeaderHelper
 import com.example.myapplication.utils.LocaleHelper
 import com.example.myapplication.utils.ModerationDialogs
 import com.example.myapplication.utils.ModerationState
 import android.text.SpannableString
+import android.text.Editable
+import android.text.TextWatcher
 import android.text.style.ForegroundColorSpan
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -40,9 +40,11 @@ class ChatActivity : BaseActivity() {
 
     private lateinit var binding: ActivityChatBinding
     private val viewModel: ChatViewModel by viewModels()
-    private val sharedVm: SharedCategoriesViewModel by viewModels()
     private lateinit var adapter: MessagesAdapter
     private lateinit var conversation: Conversation
+
+    /** True while a send request is in flight; keeps the send button disabled. */
+    private var isSending = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -64,7 +66,6 @@ class ChatActivity : BaseActivity() {
         setupSendButton()
         setupObservers()
         setupKeyboardHandling()
-        HomeHeaderHelper.attach(this, binding.root, sharedVm.categories)
 
         viewModel.init(conversation.id, conversation.otherUser?.lastSeenAt)
 
@@ -159,11 +160,23 @@ class ChatActivity : BaseActivity() {
     private fun updateStatus(lastSeenAt: String?) {
         val (statusText, isOnline) = DateUtils.formatLastSeen(lastSeenAt, this)
         binding.tvChatStatus.text = statusText
-        if (isOnline) {
-            binding.tvChatStatus.setTextColor(ContextCompat.getColor(this, R.color.toggle_active_green))
-        } else {
-            binding.tvChatStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
-        }
+        // Online: show "Online now" in green under the name, plus the green
+        // avatar badge. Offline: show the last-seen text in the muted color.
+        binding.llChatStatusRow.visibility = View.VISIBLE
+        binding.vChatOnlineBadge.visibility = if (isOnline) View.VISIBLE else View.GONE
+        binding.vChatStatusOnlineDot.visibility = if (isOnline) View.VISIBLE else View.GONE
+        binding.tvChatStatus.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (isOnline) R.color.toggle_active_green else R.color.text_secondary
+            )
+        )
+
+        // Match iOS ChatRoomView's badge offset: (RTL ? -2 : 2, 2).
+        val density = resources.displayMetrics.density
+        val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        binding.vChatOnlineBadge.translationX = (if (isRtl) -2f else 2f) * density
+        binding.vChatOnlineBadge.translationY = 2f * density
     }
 
     private fun showChatOptionsMenu() {
@@ -298,6 +311,16 @@ class ChatActivity : BaseActivity() {
     }
 
     private fun setupSendButton() {
+        // Enabled only when there is actual text and no send is in flight,
+        // mirroring iOS ChatRoomView.inputBar (canSend).
+        binding.etMessage.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                updateSendButtonState()
+            }
+        })
+
         binding.btnSend.setOnClickListener {
             val text = binding.etMessage.text.toString().trim()
             if (text.isNotEmpty()) {
@@ -321,6 +344,13 @@ class ChatActivity : BaseActivity() {
                 false
             }
         }
+
+        updateSendButtonState()
+    }
+
+    private fun updateSendButtonState() {
+        val hasText = binding.etMessage.text.toString().isNotBlank()
+        binding.btnSend.isEnabled = hasText && !isSending
     }
 
     private fun setupObservers() {
@@ -366,10 +396,17 @@ class ChatActivity : BaseActivity() {
 
         viewModel.sendResult.observe(this) { result ->
             when (result) {
-                is Result.Loading -> binding.btnSend.isEnabled = false
-                is Result.Success -> binding.btnSend.isEnabled = true
+                is Result.Loading -> {
+                    isSending = true
+                    updateSendButtonState()
+                }
+                is Result.Success -> {
+                    isSending = false
+                    updateSendButtonState()
+                }
                 is Result.Error -> {
-                    binding.btnSend.isEnabled = true
+                    isSending = false
+                    updateSendButtonState()
                     toast(result.message)
                 }
             }

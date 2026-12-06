@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash in dark mode: black background, white ink (logo uses @color/appbar_logo_text) -->
+    <color name="splash_bg">#FF000000</color>
+    <bool name="splash_light_system_bars">false</bool>
+</resources>

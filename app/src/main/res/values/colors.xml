@@ -40,8 +40,11 @@
     <color name="shimmer_base">#E8E8E8</color>
     <color name="error_red">#E24B4A</color>
     <color name="toggle_active_green">#34C759</color>
+    <!-- iOS UserAvatarView placeholder: fieldBackground circle + themed person glyph -->
+    <color name="avatar_placeholder_bg">#FFF2F2F7</color>
     <color name="switch_inactive_track">#FFE0E0E0</color>
-    <color name="send_button_bg">#C8A96E</color>
+    <color name="send_button_bg">#FFF5C518</color>
+    <color name="send_button_icon_enabled">#FF000000</color>
     <color name="input_bg">#F5F5F5</color>
 
     <!-- Chats screen design colors -->

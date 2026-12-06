@@ -91,6 +91,22 @@ object LocaleHelper {
         config.setLocales(LocaleList(locale))
         config.setLayoutDirection(if (lang == "ar") Locale("ar") else locale)
 
+        // Keep the night-mode bits in sync with the app's saved appearance.
+        // AppCompat applies the in-app theme on top of the base configuration.
+        // If this manually wrapped base context kept the *system* mode, then on
+        // devices whose system theme differs from the app theme (e.g. system
+        // dark + app light) every recreation would look like a new
+        // configuration change to AppCompat. That triggers recreate() again,
+        // producing an endless recreate/flicker loop on some OEM builds.
+        when (ThemeStore.get(context)) {
+            ThemeStore.LIGHT -> config.uiMode =
+                (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    Configuration.UI_MODE_NIGHT_NO
+            ThemeStore.DARK -> config.uiMode =
+                (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    Configuration.UI_MODE_NIGHT_YES
+        }
+
         return context.createConfigurationContext(config)
     }
 

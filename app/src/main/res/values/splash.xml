@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Splash: white background, black ink (dark-mode overrides in values-night/splash.xml) -->
+    <color name="splash_bg">#FFFFFFFF</color>
+    <bool name="splash_light_system_bars">true</bool>
+
+    <style name="Theme.MyApplication.Splash" parent="Theme.MyApplication">
+        <item name="android:windowBackground">@drawable/splash_window</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/splash_bg</item>
+        <item name="android:windowLightStatusBar">@bool/splash_light_system_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/splash_light_system_bars</item>
+    </style>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash window background: solid splash colour (white / black in dark mode) with the stacked
+     "mark + فايندز + finds" lockup centred. Used as windowBackground so the logo is on screen
+     from the very first frame (no layout inflation needed). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_bg" />
+    <item
+        android:width="160dp"
+        android:height="274dp"
+        android:gravity="center"
+        android:drawable="@drawable/ic_splash_logo" />
+</layer-list>

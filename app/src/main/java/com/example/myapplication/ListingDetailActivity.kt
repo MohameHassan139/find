@@ -655,6 +655,7 @@ class ListingDetailActivity : BaseActivity() {
         binding.cvImageContainer.visibility = View.VISIBLE
         binding.vpImages.visibility = View.VISIBLE
         binding.vpImages.layoutDirection = View.LAYOUT_DIRECTION_LTR
+        binding.llDotsIndicator.layoutDirection = View.LAYOUT_DIRECTION_LTR
         binding.ivNoImagePlaceholder.visibility = View.GONE
         binding.vpImages.adapter = DetailImageAdapter(images) { clickedPosition ->
             com.example.myapplication.utils.FullScreenImageViewerDialog(this, images, clickedPosition).show()

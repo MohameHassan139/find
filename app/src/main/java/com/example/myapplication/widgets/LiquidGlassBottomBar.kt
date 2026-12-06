@@ -52,7 +52,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -441,29 +445,36 @@ private fun BottomTabCell(
                     modifier = Modifier.size(28.dp)
                 )
 
-                // Chat Badge: Red capsule with white bold 10.sp text, max "99+",
-                // positioned at top-trailing corner of Chats icon, comfortably inside the bar bounds.
+                // Chat Badge: compact red capsule with centered white bold text, max "99+",
+                // nudged slightly up at the top-trailing corner of the Chats icon (mirrored in RTL).
                 if (chatBadge > 0) {
                     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                     Box(
                         modifier = Modifier
                             .align(if (isRtl) Alignment.TopStart else Alignment.TopEnd)
                             .offset(
-                                x = if (isRtl) (-3).dp else 3.dp,
-                                y = 0.dp
+                                x = if (isRtl) (-4).dp else 4.dp,
+                                y = (-2).dp
                             )
-                            .sizeIn(minWidth = 16.dp, minHeight = 16.dp)
+                            .sizeIn(minWidth = 14.dp, minHeight = 14.dp)
                             .background(Color(0xFFFF3B30), shape = RoundedCornerShape(percent = 50))
-                            .padding(horizontal = 4.dp, vertical = 1.dp),
+                            .padding(horizontal = 3.dp, vertical = 0.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = if (chatBadge > 99) "99+" else "$chatBadge",
                             color = Color.White,
-                            fontSize = 10.sp,
+                            fontSize = 8.5.sp,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = fontFamily,
-                            lineHeight = 10.sp,
+                            fontFamily = FontFamily.SansSerif,
+                            lineHeight = 9.sp,
+                            style = TextStyle(
+                                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                                lineHeightStyle = LineHeightStyle(
+                                    alignment = LineHeightStyle.Alignment.Center,
+                                    trim = LineHeightStyle.Trim.Both
+                                )
+                            ),
                             maxLines = 1
                         )
                     }

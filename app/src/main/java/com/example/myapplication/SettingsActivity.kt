@@ -2,12 +2,16 @@ package com.example.myapplication
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.viewModels
 import com.example.myapplication.BaseActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.myapplication.utils.ThemeStore
 import com.example.myapplication.SharedCategoriesViewModel
 import com.example.myapplication.auth.TokenManager
 import com.example.myapplication.utils.HomeHeaderHelper
@@ -24,28 +28,42 @@ class SettingsActivity : BaseActivity() {
     private val sharedVm: SharedCategoriesViewModel by viewModels()
 
     companion object {
-        private const val PREFS_THEME = "theme_prefs"
-        private const val KEY_THEME = "selected_theme"
-        const val THEME_LIGHT = "light"
-        const val THEME_DARK = "dark"
-        const val THEME_SYSTEM = "system"
+        const val THEME_LIGHT = ThemeStore.LIGHT
+        const val THEME_DARK = ThemeStore.DARK
+        const val THEME_SYSTEM = ThemeStore.SYSTEM
+
+        /** Guards against re-applying the same appearance repeatedly. */
+        private var lastAppliedTheme: String? = null
+        private var lastAppliedAt = 0L
 
         fun saveTheme(context: Context, theme: String) {
-            context.getSharedPreferences(PREFS_THEME, Context.MODE_PRIVATE)
-                .edit().putString(KEY_THEME, theme).apply()
+            ThemeStore.save(context, theme)
         }
 
         fun getSavedTheme(context: Context): String {
-            return context.getSharedPreferences(PREFS_THEME, Context.MODE_PRIVATE)
-                .getString(KEY_THEME, THEME_SYSTEM) ?: THEME_SYSTEM
+            return ThemeStore.get(context)
         }
 
         fun applyTheme(context: Context) {
-            when (getSavedTheme(context)) {
-                THEME_LIGHT -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-                THEME_DARK -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-                else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+            val theme = getSavedTheme(context)
+            val mode = when (theme) {
+                THEME_LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+                THEME_DARK -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
             }
+
+            // Already in the requested mode — recreating the whole activity
+            // stack again would be pointless (and used to loop on some OEMs).
+            if (AppCompatDelegate.getDefaultNightMode() == mode) return
+
+            // Extra safety net: never push the same appearance twice in quick
+            // succession, even if something re-enters this method.
+            val now = SystemClock.elapsedRealtime()
+            if (theme == lastAppliedTheme && now - lastAppliedAt < 1500L) return
+            lastAppliedTheme = theme
+            lastAppliedAt = now
+
+            AppCompatDelegate.setDefaultNightMode(mode)
         }
     }
 
@@ -71,6 +89,10 @@ class SettingsActivity : BaseActivity() {
         super.onResume()
         setupNavigation()
         setupDeleteAccount()
+        // State restoration can bring back a stale switch value after the
+        // activity is recreated for a theme change; re-sync it from the saved
+        // preference without applying anything.
+        findViewById<SwitchCompat>(R.id.switchNightMode)?.let { syncNightModeSwitch(it) }
     }
 
     private fun setupAppBar() {
@@ -102,25 +124,40 @@ class SettingsActivity : BaseActivity() {
 
     private fun setupNightMode() {
         val switchNightMode = findViewById<SwitchCompat>(R.id.switchNightMode)
-        val currentTheme = getSavedTheme(this)
-        
-        val isChecked = currentTheme == THEME_DARK
-        switchNightMode.isChecked = isChecked
-        
-        val greenColor = androidx.core.content.ContextCompat.getColor(this, R.color.toggle_active_green)
-        val greyColor = androidx.core.content.ContextCompat.getColor(this, R.color.switch_inactive_track)
-        switchNightMode.trackTintList = android.content.res.ColorStateList.valueOf(
-            if (isChecked) greenColor else greyColor
-        )
-        
-        switchNightMode.setOnCheckedChangeListener { _, checked ->
-            switchNightMode.trackTintList = android.content.res.ColorStateList.valueOf(
-                if (checked) greenColor else greyColor
-            )
-            val theme = if (checked) THEME_DARK else THEME_LIGHT
-            saveTheme(this@SettingsActivity, theme)
-            applyTheme(this@SettingsActivity)
+
+        // Initial value + tint come from the saved preference. Setting these
+        // programmatically must never apply the theme.
+        syncNightModeSwitch(switchNightMode)
+
+        // A CompoundButton toggles itself before invoking its OnClickListener,
+        // so this fires only for genuine user taps — never for state
+        // restoration or programmatic updates. Using OnCheckedChangeListener
+        // here meant a recreate could re-enter setDefaultNightMode() and loop
+        // forever on some devices.
+        switchNightMode.setOnClickListener {
+            val dark = switchNightMode.isChecked
+            updateSwitchTint(switchNightMode, dark)
+            val theme = if (dark) THEME_DARK else THEME_LIGHT
+            saveTheme(this, theme)
+            applyTheme(this)
         }
+    }
+
+    /** Point the switch at the saved appearance without applying it. */
+    private fun syncNightModeSwitch(switchNightMode: SwitchCompat) {
+        val dark = getSavedTheme(this) == THEME_DARK
+        if (switchNightMode.isChecked != dark) {
+            switchNightMode.isChecked = dark
+        }
+        updateSwitchTint(switchNightMode, dark)
+    }
+
+    private fun updateSwitchTint(switchNightMode: SwitchCompat, dark: Boolean) {
+        val color = ContextCompat.getColor(
+            this,
+            if (dark) R.color.toggle_active_green else R.color.switch_inactive_track
+        )
+        switchNightMode.trackTintList = ColorStateList.valueOf(color)
     }
 
     private fun setupDeleteAccount() {

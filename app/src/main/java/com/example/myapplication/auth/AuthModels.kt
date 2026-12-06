@@ -110,14 +110,19 @@ data class ListingItem(
     val city: String? = null,
     @SerializedName("region_id") val regionId: Int? = null,
     @SerializedName("category_id") val categoryId: Int? = null,
-    @SerializedName("sub_category_id") val subCategoryId: Int? = null
+    @SerializedName("sub_category_id") val subCategoryId: Int? = null,
+    @SerializedName("filter_option_id") val filterOptionId: Int? = null
 ) {
     /** iOS treats anything not explicitly "hidden" as visible; same rule here. */
     val isVisible: Boolean get() = status != UpdateStatusRequest.HIDDEN
 }
 
 data class SellerInfo(val id: Int = 0, val name: String?, val avatar: String?)
-data class RegionInfo(val id: Int = 0, @SerializedName("name_ar") val nameAr: String?)
+data class RegionInfo(
+    val id: Int = 0,
+    @SerializedName("name_ar") val nameAr: String?,
+    @SerializedName("name_en") val nameEn: String? = null
+)
 
 data class DeleteAccountResponse(val message: String?)
 

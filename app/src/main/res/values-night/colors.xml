@@ -68,6 +68,8 @@
     <color name="icon_pure">#FFFFFFFF</color>
     <color name="error_red">#FFCF4444</color>
     <color name="toggle_active_green">#FF4CAF50</color>
+    <!-- iOS UserAvatarView placeholder: fieldBackground circle + themed person glyph -->
+    <color name="avatar_placeholder_bg">#FF3A3A3C</color>
     <color name="switch_inactive_track">#FF3E3E3E</color>
 
     <!-- Switcher and divider colors (added for dark mode support) -->

@@ -3,5 +3,5 @@
     android:id="@+id/ivDetailImage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:scaleType="centerCrop"
+    android:scaleType="fitCenter"
     android:contentDescription="@string/cd_image" />

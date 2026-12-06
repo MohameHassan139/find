@@ -104,7 +104,7 @@
                             android:gravity="center"
                             android:orientation="vertical"
                             android:clickable="true"
-                            android:focusable="true">
+                            android:focusable="false">
 
                             <ImageView
                                 android:layout_width="24dp"
@@ -161,6 +161,10 @@
                     android:gravity="center_vertical|start"
                     android:hint="@string/ad_title_hint"
                     android:inputType="text"
+                    android:imeOptions="actionNext"
+                    android:nextFocusDown="@id/etAdDescription"
+                    android:nextFocusForward="@id/etAdDescription"
+                    android:maxLines="1"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -214,26 +218,35 @@
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="false">
 
-                <TextView
-                    android:id="@+id/tvLocationText"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/location_label"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:gravity="center_vertical|start"
+                    android:orientation="horizontal">
 
-                <!-- Small star tucked against the label's top edge (superscript style) -->
-                <ImageView
-                    android:layout_width="7dp"
-                    android:layout_height="7dp"
-                    android:layout_marginStart="2dp"
-                    android:translationY="-5dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_required_star" />
+                    <TextView
+                        android:id="@+id/tvLocationText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/location_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
 
-                <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+                    <!-- Small star tucked against the label's top edge (superscript style) -->
+                    <ImageView
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_marginStart="2dp"
+                        android:translationY="-5dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_required_star" />
+                </LinearLayout>
 
                 <ImageView
                     android:layout_width="16dp"
@@ -253,26 +266,35 @@
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="false">
 
-                <TextView
-                    android:id="@+id/tvCategoryText"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/category_label"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:gravity="center_vertical|start"
+                    android:orientation="horizontal">
 
-                <!-- Small star tucked against the label's top edge (superscript style) -->
-                <ImageView
-                    android:layout_width="7dp"
-                    android:layout_height="7dp"
-                    android:layout_marginStart="2dp"
-                    android:translationY="-5dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_required_star" />
+                    <TextView
+                        android:id="@+id/tvCategoryText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/category_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
 
-                <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+                    <!-- Small star tucked against the label's top edge (superscript style) -->
+                    <ImageView
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_marginStart="2dp"
+                        android:translationY="-5dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_required_star" />
+                </LinearLayout>
 
                 <ImageView
                     android:layout_width="16dp"
@@ -324,6 +346,8 @@
                     android:gravity="center_vertical|start"
                     android:hint="@string/price"
                     android:inputType="numberDecimal"
+                    android:imeOptions="actionDone"
+                    android:maxLines="1"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
             </LinearLayout>

@@ -13,13 +13,16 @@ import com.example.myapplication.DetailListing
  */
 object ListingJson {
 
-    fun parseList(arr: JSONArray?): List<ApiListing> {
+    fun parseList(arr: JSONArray?, reverseImages: Boolean = false): List<ApiListing> {
         if (arr == null) return emptyList()
-        return (0 until arr.length()).mapNotNull { i -> arr.optJSONObject(i)?.let(::parse) }
+        return (0 until arr.length()).mapNotNull { i ->
+            arr.optJSONObject(i)?.let { parse(it, reverseImages = reverseImages) }
+        }
     }
 
-    private fun extractOrderedImages(o: JSONObject): List<String> {
-        val rawImages = o.stringList("images")
+    private fun extractOrderedImages(o: JSONObject, reverseImages: Boolean = false): List<String> {
+        val raw = o.stringList("images")
+        val rawImages = if (reverseImages && raw.size > 1) raw.reversed() else raw
         val cover = o.stringOrNull("cover_image") ?: o.stringOrNull("thumbnail") ?: o.stringOrNull("cover")
         return if (!cover.isNullOrEmpty() && rawImages.contains(cover) && rawImages.indexOf(cover) > 0) {
             listOf(cover) + rawImages.filter { it != cover }
@@ -53,7 +56,7 @@ object ListingJson {
         )
     }
 
-    fun parse(o: JSONObject): ApiListing {
+    fun parse(o: JSONObject, reverseImages: Boolean = false): ApiListing {
         val seller = o.optJSONObject("seller")
         val regionObj = o.optJSONObject("region")
         return ApiListing(
@@ -62,7 +65,7 @@ object ListingJson {
             price = o.doubleOrNull("price"),
             listingType = o.stringOrNull("listing_type") ?: o.stringOrNull("type"),
             createdAt = o.stringOrNull("created_at"),
-            images = extractOrderedImages(o),
+            images = extractOrderedImages(o, reverseImages = reverseImages),
             sellerName = seller?.stringOrNull("name"),
             sellerAvatar = seller?.stringOrNull("avatar"),
             regionNameAr = regionObj?.stringOrNull("name_ar") ?: o.stringOrNull("region_name") ?: o.stringOrNull("region"),

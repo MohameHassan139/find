@@ -44,8 +44,11 @@ class AddAdActivity : BaseActivity() {
         const val EXTRA_TYPE = "listing_type"
         const val EXTRA_IMAGES = "listing_images"
         const val EXTRA_REGION_ID = "listing_region_id"
+        const val EXTRA_REGION_NAME_AR = "listing_region_name_ar"
+        const val EXTRA_REGION_NAME_EN = "listing_region_name_en"
         const val EXTRA_CATEGORY_ID = "listing_category_id"
         const val EXTRA_SUB_CATEGORY_ID = "listing_sub_category_id"
+        const val EXTRA_FILTER_OPTION_ID = "listing_filter_option_id"
     }
 
     private lateinit var binding: ActivityAddAdBinding
@@ -57,6 +60,8 @@ class AddAdActivity : BaseActivity() {
     )
 
     private var editingId: String? = null
+    private var userPickedLocation = false
+    private var userPickedCategory = false
     private val galleryItems: MutableList<GalleryItem> = mutableListOf()
     private var selectedLocation = ""
     private var selectedCityName = ""
@@ -83,6 +88,7 @@ class AddAdActivity : BaseActivity() {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             val data = result.data
+            userPickedLocation = true
             selectedLocation = data?.getStringExtra("selected_location") ?: ""
             selectedRegionId = data?.getIntExtra("selected_region_id", 1) ?: 1
             selectedCityName = data?.getStringExtra("selected_city_name") ?: ""
@@ -96,6 +102,7 @@ class AddAdActivity : BaseActivity() {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             val data = result.data
+            userPickedCategory = true
             selectedCategory = data?.getStringExtra("selected_category") ?: ""
             adType = data?.getStringExtra("selected_type") ?: "offer"
             selectedCategoryId = data?.getIntExtra("selected_category_id", 1) ?: 1
@@ -133,35 +140,74 @@ class AddAdActivity : BaseActivity() {
             binding.etAdTitle.setText(intent.getStringExtra(EXTRA_TITLE) ?: "")
             binding.etAdDescription.setText(intent.getStringExtra(EXTRA_DESC) ?: "")
             binding.etPrice.setText(intent.getStringExtra(EXTRA_PRICE) ?: "")
-            selectedLocation = intent.getStringExtra(EXTRA_CITY) ?: ""
-            selectedCityName = selectedLocation
+            val rawCity = intent.getStringExtra(EXTRA_CITY)?.trim() ?: ""
+            val passedRegionAr = intent.getStringExtra(EXTRA_REGION_NAME_AR)?.trim() ?: ""
+            val passedRegionEn = intent.getStringExtra(EXTRA_REGION_NAME_EN)?.trim() ?: ""
+            selectedCityName = rawCity
             selectedRegionId = intent.getIntExtra(EXTRA_REGION_ID, 1)
             adType = intent.getStringExtra(EXTRA_TYPE) ?: "offer"
+
+            // Immediate fallback before regions/cities finish loading
+            val initialRegionLabel = if (passedRegionAr.isNotEmpty() || passedRegionEn.isNotEmpty()) {
+                LocaleHelper.localizedName(this, passedRegionAr.ifEmpty { passedRegionEn }, passedRegionEn.ifEmpty { null })
+            } else ""
+            val initialLocation = listOf(initialRegionLabel, rawCity).filter { it.isNotEmpty() }.joinToString(" / ")
+            selectedLocation = initialLocation
             if (selectedLocation.isNotEmpty()) binding.tvLocationText.text = selectedLocation
+
+            // Resolve full localized "Region / City" label matching LocationSelectionActivity
+            fun updateEditLocationLabel() {
+                if (userPickedLocation) return
+                val regions = sharedVm.regions.value.orEmpty()
+                val cities = sharedVm.allCities.value.orEmpty()
+                val region = regions.find { it.id == selectedRegionId }
+                val city = cities.find { c ->
+                    (selectedRegionId <= 0 || c.regionId == selectedRegionId) &&
+                        (c.nameAr.trim().equals(rawCity, ignoreCase = true) ||
+                            c.nameEn?.trim()?.equals(rawCity, ignoreCase = true) == true)
+                } ?: cities.find { c ->
+                    c.nameAr.trim().equals(rawCity, ignoreCase = true) ||
+                        c.nameEn?.trim()?.equals(rawCity, ignoreCase = true) == true
+                }
+                val regionLabel = region?.let { LocaleHelper.localizedName(this@AddAdActivity, it.nameAr, it.nameEn) }
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: initialRegionLabel
+                val cityLabel = city?.let { LocaleHelper.localizedName(this@AddAdActivity, it.nameAr, it.nameEn) }
+                    ?.takeIf { it.isNotEmpty() }
+                    ?: rawCity
+                val fullLoc = listOf(regionLabel, cityLabel).filter { it.isNotEmpty() }.joinToString(" / ")
+                if (fullLoc.isNotEmpty()) {
+                    selectedLocation = fullLoc
+                    binding.tvLocationText.text = fullLoc
+                    updatePublishButtonState()
+                }
+            }
+            sharedVm.regions.observe(this) { updateEditLocationLabel() }
+            sharedVm.allCities.observe(this) { updateEditLocationLabel() }
 
             val catId = intent.getIntExtra(EXTRA_CATEGORY_ID, 0)
             val subId = intent.getIntExtra(EXTRA_SUB_CATEGORY_ID, -1)
+            val filterId = intent.getIntExtra(EXTRA_FILTER_OPTION_ID, -1)
             if (catId > 0) {
                 selectedCategoryId = catId
                 selectedSubCategoryId = subId
+                selectedFilterOptionId = filterId
                 sharedVm.categories.observe(this) { cats ->
+                    if (userPickedCategory) return@observe
                     val cat = cats.find { it.id == catId }
                     if (cat != null) {
                         val sub = cat.subCategories.find { it.id == subId }
-                        val label = buildString {
-                            append(LocaleHelper.localizedName(this@AddAdActivity, cat.nameAr, cat.nameEn))
-                            if (sub != null) {
-                                append(" / ")
-                                append(LocaleHelper.localizedName(this@AddAdActivity, sub.nameAr, sub.nameEn))
-                            }
-                            if (adType.isNotEmpty()) {
-                                append(" / ")
-                                append(
-                                    if (adType == "offer") LocaleHelper.localizedName(this@AddAdActivity, "عرض", "Offer")
-                                    else LocaleHelper.localizedName(this@AddAdActivity, "طلب", "Request")
-                                )
-                            }
-                        }
+                        val filter = sub?.filterOptions?.find { it.id == filterId }?.takeUnless { it.isAllOption() }
+                        val catLabel = LocaleHelper.localizedName(this@AddAdActivity, cat.nameAr, cat.nameEn)
+                        val subLabel = sub?.let { LocaleHelper.localizedName(this@AddAdActivity, it.nameAr, it.nameEn) }
+                        val filterLabel = filter?.let { LocaleHelper.localizedName(this@AddAdActivity, it.nameAr, it.nameEn) }
+                        val typeLabel = if (adType.isNotEmpty()) {
+                            if (adType == "offer") LocaleHelper.localizedName(this@AddAdActivity, "عرض", "Offer")
+                            else LocaleHelper.localizedName(this@AddAdActivity, "طلب", "Request")
+                        } else null
+                        val label = listOfNotNull(catLabel, subLabel, filterLabel, typeLabel)
+                            .filter { it.isNotEmpty() }
+                            .joinToString(" / ")
                         selectedCategory = label
                         binding.tvCategoryText.text = label
                         updatePublishButtonState()
@@ -186,6 +232,16 @@ class AddAdActivity : BaseActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun afterTextChanged(s: android.text.Editable?) { updatePublishButtonState() }
         })
+        binding.etPrice.setOnEditorActionListener { v, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+                imm?.hideSoftInputFromWindow(v.windowToken, 0)
+                v.clearFocus()
+                true
+            } else {
+                false
+            }
+        }
 
         binding.llAddImageBtn.setOnClickListener { imagePickerLauncher.launch("image/*") }
         binding.llLocationContainer.setOnClickListener {
@@ -282,12 +338,17 @@ class AddAdActivity : BaseActivity() {
                 val listingId = createListing(title, desc, price)
                     ?: throw Exception(getString(R.string.error_publish_failed))
 
-                // Upload images in order so the cover image (at index 0) is uploaded first
+                // Upload images in order so the cover image (at index 0) is uploaded first,
+                // then persist the exact [cover, ...rest] order so both feed cards and details match.
                 val urisToUpload = galleryItems.mapNotNull { it.uri }
+                val uploadedUrls = mutableListOf<String>()
                 urisToUpload.forEachIndexed { i, uri ->
                     val uploadMsg = getString(R.string.uploading_image_progress, i + 1, urisToUpload.size)
                     setProgress(uploadMsg)
-                    uploadImage(uri, listingId)
+                    uploadImage(uri, listingId)?.let { uploadedUrls.add(it) }
+                }
+                if (uploadedUrls.size > 1) {
+                    patchListing(listingId, title, desc, price, uploadedUrls)
                 }
                 withContext(Dispatchers.Main) {
                     this@AddAdActivity.toast(R.string.ad_published)
@@ -383,6 +444,9 @@ class AddAdActivity : BaseActivity() {
             put("listing_type", adType); put("city", cityToSend().ifEmpty { null })
             put("price", price.toDoubleOrNull() ?: 0.0)
             if (selectedRegionId > 0) put("region_id", selectedRegionId)
+            if (selectedCategoryId > 0) put("category_id", selectedCategoryId)
+            if (selectedSubCategoryId > 0) put("sub_category_id", selectedSubCategoryId)
+            if (selectedFilterOptionId > 0) put("filter_option_id", selectedFilterOptionId)
             put("images", JSONArray().apply { images.forEach { put(it) } })
         }
         when (val result = AppContainer.listings.update(id, body)) {

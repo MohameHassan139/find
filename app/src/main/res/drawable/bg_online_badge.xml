@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Green online badge on the avatar, with a ring that blends into the header surface
+     (matches iOS OnlineStatusBadge: green circle + white/surface-coloured stroke). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/toggle_active_green" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/white" />
+</shape>

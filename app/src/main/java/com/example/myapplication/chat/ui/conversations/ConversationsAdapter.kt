@@ -26,6 +26,9 @@ class ConversationsAdapter(
         val binding = ItemConversationBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
+        // Use balanced sans-serif metrics for numeric unread badge so digits sit dead-center
+        // vertically and horizontally in both Arabic (RTL) and English (LTR).
+        binding.tvUnreadBadge.setTypeface(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD)
         return VH(binding)
     }
 
@@ -117,6 +120,20 @@ class ConversationsAdapter(
                     .into(b.ivAvatar)
             } else {
                 b.ivAvatar.setImageResource(R.drawable.ic_avatar_placeholder)
+            }
+
+            // Green online dot on the avatar, same 2-minute presence rule as
+            // the chat room (DateUtils.formatLastSeen) and the same corner
+            // offset as ChatActivity's badge.
+            val isOnline = DateUtils.formatLastSeen(
+                conv.otherUser?.lastSeenAt, itemView.context
+            ).second
+            b.vOnlineBadge.visibility = if (isOnline) View.VISIBLE else View.GONE
+            if (isOnline) {
+                val density = itemView.resources.displayMetrics.density
+                val isRtl = itemView.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                b.vOnlineBadge.translationX = (if (isRtl) -2f else 2f) * density
+                b.vOnlineBadge.translationY = 2f * density
             }
 
             b.ivFavoriteStar.visibility = if (conv.isFavorite) View.VISIBLE else View.GONE

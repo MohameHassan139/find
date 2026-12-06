@@ -162,8 +162,14 @@ class ListingsAdapter(
         val startIndex = holder.currentImageIndex.coerceIn(0, images.size - 1)
         holder.currentImageIndex = startIndex
         b.vpCardImages.setCurrentItem(startIndex, false)
-
         buildDots(b.llCardDots, images.size, startIndex, b.vpCardImages)
+        b.vpCardImages.post {
+            if (holder.galleryUrls == images) {
+                val idx = holder.currentImageIndex.coerceIn(0, images.size - 1)
+                b.vpCardImages.setCurrentItem(idx, false)
+                updateDots(b.llCardDots, idx)
+            }
+        }
 
         val callback = object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {

@@ -17,12 +17,28 @@
         android:paddingHorizontal="12dp">
 
         <!-- 1st Child: Avatar (Renders at Start: FAR RIGHT in AR, FAR LEFT in EN) -->
-        <ImageView
-            android:id="@+id/ivAvatar"
+        <FrameLayout
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:src="@drawable/ic_avatar_placeholder"
-            android:scaleType="centerCrop" />
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <ImageView
+                android:id="@+id/ivAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/ic_avatar_placeholder"
+                android:scaleType="centerCrop" />
+
+            <!-- Green online dot, pinned to the bottom-trailing corner -->
+            <View
+                android:id="@+id/vOnlineBadge"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_online_badge"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <!-- 2nd Child: Text Info (Renders in MIDDLE) -->
         <LinearLayout
@@ -126,9 +142,10 @@
                 android:minWidth="22dp"
                 android:layout_gravity="center_horizontal"
                 android:gravity="center"
-                android:textAlignment="center"
+                android:textAlignment="gravity"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="6dp"
+                android:paddingVertical="0dp"
                 android:text="1"
                 android:textSize="12sp"
                 android:textStyle="bold"

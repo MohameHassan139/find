@@ -396,8 +396,11 @@ class MyAdsAdapter(
                 putExtra(AddAdActivity.EXTRA_CITY, item.city ?: "")
                 putExtra(AddAdActivity.EXTRA_TYPE, item.listingType ?: "offer")
                 putExtra(AddAdActivity.EXTRA_REGION_ID, item.regionId ?: item.region?.id ?: 1)
+                putExtra(AddAdActivity.EXTRA_REGION_NAME_AR, item.region?.nameAr ?: "")
+                putExtra(AddAdActivity.EXTRA_REGION_NAME_EN, item.region?.nameEn ?: "")
                 putExtra(AddAdActivity.EXTRA_CATEGORY_ID, item.categoryId ?: 0)
                 putExtra(AddAdActivity.EXTRA_SUB_CATEGORY_ID, item.subCategoryId ?: -1)
+                putExtra(AddAdActivity.EXTRA_FILTER_OPTION_ID, item.filterOptionId ?: -1)
                 putStringArrayListExtra(AddAdActivity.EXTRA_IMAGES, ArrayList(item.images ?: emptyList()))
             }
             onEdit(intent)
@@ -431,8 +434,14 @@ class MyAdsAdapter(
         val startIndex = holder.currentImageIndex.coerceIn(0, images.size - 1)
         holder.currentImageIndex = startIndex
         holder.vpCardImages.setCurrentItem(startIndex, false)
-
         buildDots(holder.llCardDots, images.size, startIndex, holder.vpCardImages)
+        holder.vpCardImages.post {
+            if (holder.galleryUrls == images) {
+                val idx = holder.currentImageIndex.coerceIn(0, images.size - 1)
+                holder.vpCardImages.setCurrentItem(idx, false)
+                updateDots(holder.llCardDots, idx)
+            }
+        }
 
         val callback = object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {

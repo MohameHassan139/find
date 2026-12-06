@@ -12,26 +12,42 @@
     <!-- Top Bar -->
     <include layout="@layout/layout_appbar_back" />
 
-    <!-- Reusable home header: search + category tabs -->
-    <include layout="@layout/layout_home_header" />
-
-    <!-- Chat Header (user info) -->
+    <!-- Chat Header (user info) — iOS fullAppPrimary yellow -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:background="@color/surface_primary"
+        android:layout_height="wrap_content"
+        android:background="@color/chats_header_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="4dp"
         android:layoutDirection="locale">
 
-        <ImageView
-            android:id="@+id/ivChatAvatar"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:src="@drawable/ic_avatar_placeholder"
-            android:layout_marginEnd="16dp"
-            android:layout_marginStart="8dp" />
+        <!-- Avatar + live online badge (iOS ChatRoomView: 48pt avatar with a
+             14pt green badge pinned to the bottom-trailing corner) -->
+        <FrameLayout
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginStart="4dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <ImageView
+                android:id="@+id/ivChatAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/ic_avatar_placeholder"
+                android:scaleType="centerCrop" />
+
+            <View
+                android:id="@+id/vChatOnlineBadge"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_online_badge"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -49,14 +65,31 @@
                 android:textStyle="bold"
                 android:textColor="@color/text_primary" />
 
-            <TextView
-                android:id="@+id/tvChatStatus"
+            <LinearLayout
+                android:id="@+id/llChatStatusRow"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/chat_status_placeholder"
-                android:textSize="11sp"
-                android:textColor="@color/text_secondary"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- Inline presence dot (iOS: Circle 6pt before the status text) -->
+                <View
+                    android:id="@+id/vChatStatusOnlineDot"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_online_dot"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvChatStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chat_status_placeholder"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Report/block overflow for the other participant -->
@@ -67,6 +100,7 @@
             android:background="@drawable/bg_menu_circle"
             android:padding="8dp"
             android:src="@drawable/ic_more_vert"
+            app:tint="@color/icon_pure"
             android:contentDescription="@string/cd_more" />
     </LinearLayout>
 
@@ -171,6 +205,7 @@
             android:src="@drawable/ic_send"
             android:background="@drawable/bg_send_button"
             android:padding="10dp"
+            app:tint="@color/send_icon_tint"
             android:contentDescription="@string/action_send" />
 
         <!-- Text input -->

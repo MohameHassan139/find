@@ -234,7 +234,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             when (val res = AppContainer.catalog.appData()) {
                 is ApiResult.Success -> try {
                     val data = res.data
-                    allListingsPool = ListingJson.parseList(data.optJSONArray("listings"))
+                    allListingsPool = ListingJson.parseList(data.optJSONArray("listings"), reverseImages = true)
 
                     val catArr = data.optJSONArray("categories") ?: JSONArray()
                     // Robust filter for duplicate Home
@@ -382,7 +382,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 when (val res = AppContainer.catalog.appData()) {
                     is ApiResult.Success -> {
                         val data = res.data
-                        allListingsPool = ListingJson.parseList(data.optJSONArray("listings"))
+                        allListingsPool = ListingJson.parseList(data.optJSONArray("listings"), reverseImages = true)
 
                         val catArr = data.optJSONArray("categories") ?: JSONArray()
                         val filtered = parseCategoriesWithSubCategories(catArr).filter {
