@@ -49,6 +49,9 @@
 
     <!-- Chats screen design colors -->
     <color name="chats_header_bg">#FFF4CC</color>
+    <color name="online_badge_stroke">#FFF4CC</color>
+    <color name="chat_header_name_text">#000000</color>
+    <color name="chat_header_status_text">#1A1A1A</color>
     <color name="chats_header_border">#40000000</color>
     <color name="chats_header_text">#000000</color>
     <color name="chats_chip_bg">#FFF4CC</color>

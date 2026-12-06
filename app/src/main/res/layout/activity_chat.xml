@@ -21,6 +21,8 @@
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
         android:paddingVertical="4dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:layoutDirection="locale">
 
         <!-- Avatar + live online badge (iOS ChatRoomView: 48pt avatar with a
@@ -63,7 +65,7 @@
                 android:text="@string/username_placeholder"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary" />
+                android:textColor="@color/chat_header_name_text" />
 
             <LinearLayout
                 android:id="@+id/llChatStatusRow"
@@ -88,7 +90,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/chat_status_placeholder"
                     android:textSize="11sp"
-                    android:textColor="@color/text_secondary" />
+                    android:textColor="@color/chat_header_status_text" />
             </LinearLayout>
         </LinearLayout>
 

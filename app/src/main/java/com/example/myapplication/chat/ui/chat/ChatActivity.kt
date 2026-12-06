@@ -168,7 +168,7 @@ class ChatActivity : BaseActivity() {
         binding.tvChatStatus.setTextColor(
             ContextCompat.getColor(
                 this,
-                if (isOnline) R.color.toggle_active_green else R.color.text_secondary
+                if (isOnline) R.color.toggle_active_green else R.color.chat_header_status_text
             )
         )
 

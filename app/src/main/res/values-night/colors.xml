@@ -35,9 +35,12 @@
     <color name="input_bg">#FF2A2A2A</color>
 
     <!-- Chats screen design colors (Dark Mode) -->
-    <color name="chats_header_bg">#2D2408</color>
+    <color name="chats_header_bg">#FFF4CC40</color>
+    <color name="online_badge_stroke">#FF2C2C2E</color>
+    <color name="chat_header_name_text">#000000</color>
+    <color name="chat_header_status_text">#1A1A1A</color>
     <color name="chats_header_border">#80C8A96E</color>
-    <color name="chats_header_text">#FFFFFF</color>
+    <color name="chats_header_text">#000000</color>
     <color name="chats_chip_bg">#2D2408</color>
     <color name="chats_chip_text">#FFFFFF</color>
     <color name="chats_chip_unselected_border">#555555</color>
