@@ -90,10 +90,14 @@ class MessagesAdapter(private val context: Context) :
             val fillColorReceived = ContextCompat.getColor(context, R.color.bubble_received)
             val strokeColorReceived = ContextCompat.getColor(context, R.color.bubble_stroke_received)
 
+            val padTop = (5f * density).toInt()
+            val padBottom = ((if (showTail) 8f else 5f) * density).toInt()
+
             if (isMine(msg)) {
                 layoutSent.visibility = View.VISIBLE
                 layoutReceived.visibility = View.GONE
-                tvSent.text = msg.text
+                layoutSent.setPadding(layoutSent.paddingLeft, padTop, layoutSent.paddingRight, padBottom)
+                tvSent.text = msg.text?.trim()
                 tvTimeSent.text = DateUtils.formatMessageTime(msg.createdAt)
                 val status = msg.status ?: if (msg.isRead) "read" else "sent"
                 when (status) {
@@ -137,7 +141,8 @@ class MessagesAdapter(private val context: Context) :
             } else {
                 layoutSent.visibility = View.GONE
                 layoutReceived.visibility = View.VISIBLE
-                tvReceived.text = msg.text
+                layoutReceived.setPadding(layoutReceived.paddingLeft, padTop, layoutReceived.paddingRight, padBottom)
+                tvReceived.text = msg.text?.trim()
                 tvTimeReceived.text = DateUtils.formatMessageTime(msg.createdAt)
 
                 // Received message bubble tail: bottom-right in RTL (AR), bottom-left in LTR (EN)

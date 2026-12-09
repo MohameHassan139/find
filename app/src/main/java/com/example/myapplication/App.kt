@@ -1,6 +1,7 @@
 package com.example.myapplication
 
 import android.app.Application
+import com.example.myapplication.chat.realtime.RealtimeChatCoordinator
 import com.example.myapplication.crash.CrashReporting
 import com.example.myapplication.push.FcmService
 import android.app.Activity
@@ -31,6 +32,7 @@ class App : Application() {
         SettingsActivity.applyTheme(this)
         FcmService.ensureChannel(this)
         CrashReporting.init()
+        RealtimeChatCoordinator.init(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) { resumedActivity = WeakReference(activity) }
             override fun onActivityPaused(activity: Activity) {

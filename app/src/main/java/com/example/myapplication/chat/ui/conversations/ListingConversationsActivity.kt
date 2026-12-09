@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.myapplication.BaseActivity
@@ -17,6 +18,7 @@ import com.example.myapplication.chat.model.Conversation
 import com.example.myapplication.chat.ui.chat.ChatActivity
 import com.example.myapplication.chat.utils.DateUtils
 import com.example.myapplication.databinding.ActivityListingConversationsBinding
+import com.example.myapplication.utils.AvatarLoader
 import com.example.myapplication.utils.LocaleHelper
 import kotlinx.coroutines.launch
 import com.example.myapplication.data.AppContainer
@@ -113,6 +115,7 @@ class ListingConvAdapter(
 ) : RecyclerView.Adapter<ListingConvAdapter.VH>() {
 
     inner class VH(val root: View) : RecyclerView.ViewHolder(root) {
+        val ivAvatar: ImageView = root.findViewById(com.example.myapplication.R.id.ivAvatar)
         val tvName: TextView = root.findViewById(com.example.myapplication.R.id.tvName)
         val tvLastMessage: TextView = root.findViewById(com.example.myapplication.R.id.tvLastMessage)
         val tvTime: TextView = root.findViewById(com.example.myapplication.R.id.tvTime)
@@ -127,6 +130,7 @@ class ListingConvAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val conv = items[position]
+        AvatarLoader.loadCircle(holder.ivAvatar, conv.otherUser?.avatar)
         holder.tvName.text = conv.otherUser?.name ?: holder.tvName.context.getString(R.string.blocked_unknown_user)
         holder.tvLastMessage.text = conv.lastMessage ?: ""
         holder.tvTime.text = DateUtils.formatConversationTime(

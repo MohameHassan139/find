@@ -1,5 +1,6 @@
 package com.example.myapplication.chat.ui.conversations
 
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -49,6 +50,7 @@ class ConversationsActivity : BaseActivity() {
         setupObservers()
         setupSwipeRefresh()
         BottomNavHelper.setup(this, NavScreen.CHAT)
+        applyContentBottomInset()
         HomeHeaderHelper.attach(this, binding.root, sharedVm.categories)
 
         findViewById<android.widget.ImageButton>(R.id.btnMenu).setOnClickListener {
@@ -232,7 +234,15 @@ class ConversationsActivity : BaseActivity() {
                 is Result.Success -> {
                     hideShimmer()
                     val totalUnread = result.data.sumOf { it.myUnread }
-                    BottomNavHelper.updateChatBadge(totalUnread)
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    if (totalUnread == 0) {
+                        nm?.cancelAll()
+                    } else {
+                        result.data.filter { it.myUnread == 0 }.forEach { conv ->
+                            nm?.cancel(conv.id.hashCode())
+                        }
+                    }
+                    BottomNavHelper.updateChatBadge(totalUnread, this)
                     if (result.data.isEmpty()) showEmpty() else {
                         showContent()
                         adapter.submitList(result.data)
@@ -271,6 +281,24 @@ class ConversationsActivity : BaseActivity() {
         }
         chatLauncher.launch(chatIntent)
         applyPushTransition()
+    }
+
+    private fun applyContentBottomInset() {
+        val nav = binding.cvBottomNav.root
+        val extra = (30 * resources.displayMetrics.density).toInt()
+        val updatePadding = {
+            val margin = (nav.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
+            if (nav.height > 0) {
+                val bottom = nav.height + margin + extra
+                listOf(binding.rvConversations, binding.layoutEmpty, binding.layoutError).forEach { target ->
+                    if (target.paddingBottom != bottom) {
+                        target.setPadding(target.paddingLeft, target.paddingTop, target.paddingRight, bottom)
+                    }
+                }
+            }
+        }
+        nav.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updatePadding() }
+        nav.post { updatePadding() }
     }
 
     private fun setupSwipeRefresh() {

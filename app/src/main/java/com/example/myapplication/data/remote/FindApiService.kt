@@ -108,6 +108,21 @@ interface FindApiService {
     @DELETE("conversations/{id}/favorite")
     suspend fun unfavoriteConversation(@Path("id") conversationId: String): Response<SingleConversationResponse>
 
+    // ── Realtime WebSocket bootstrap, private-channel auth & user presence ────
+
+    @GET("realtime")
+    suspend fun getRealtimeConfig(): Response<RealtimeConfigResponse>
+
+    @Headers("Accept: application/json")
+    @POST
+    suspend fun authorizeBroadcastingChannel(
+        @Url authEndpoint: String,
+        @Body body: BroadcastingAuthRequest
+    ): Response<BroadcastingAuthResponse>
+
+    @POST("presence")
+    suspend fun reportPresence(@Body body: PresenceUpdateRequest): Response<Unit>
+
 
     // GET /notifications has no route server-side — notifications + their
     // unread count are served from this single bootstrap call instead.

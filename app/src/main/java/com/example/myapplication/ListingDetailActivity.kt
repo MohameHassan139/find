@@ -362,13 +362,7 @@ class ListingDetailActivity : BaseActivity() {
         binding.ivTimeIcon.visibility = if (hasTime) View.VISIBLE else View.GONE
 
         binding.tvSellerName.text = l.sellerName ?: ""
-        if (!l.sellerAvatar.isNullOrEmpty()) {
-            Glide.with(binding.ivAvatar.context).load(l.sellerAvatar)
-                .diskCacheStrategy(DiskCacheStrategy.ALL)
-                .placeholder(R.drawable.ic_avatar_placeholder)
-                .transition(withCrossFade(200))
-                .circleCrop().into(binding.ivAvatar)
-        }
+        com.example.myapplication.utils.AvatarLoader.loadCircle(binding.ivAvatar, l.sellerAvatar)
 
         binding.tvDescription.text = l.description ?: ""
         val hasDesc = !l.description.isNullOrEmpty()

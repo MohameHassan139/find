@@ -341,11 +341,7 @@ class MyAdsAdapter(
 
         // Seller avatar
         val avatar = item.seller?.avatar
-        if (!avatar.isNullOrEmpty()) {
-            Glide.with(holder.ivSellerAvatar.context).load(avatar)
-                .placeholder(R.drawable.ic_avatar_placeholder)
-                .circleCrop().into(holder.ivSellerAvatar)
-        }
+        com.example.myapplication.utils.AvatarLoader.loadCircle(holder.ivSellerAvatar, avatar)
 
         // Visibility comes from `status` alone. The old expression OR'd in an
         // `isActive` field that defaulted to true and was never sent by the

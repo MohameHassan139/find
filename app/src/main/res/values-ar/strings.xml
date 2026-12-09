@@ -138,9 +138,9 @@
     <string name="yesterday">أمس</string>
 
     <!-- Push notifications -->
-    <string name="notif_channel_chat_id" translatable="false">chat_messages</string>
     <string name="notif_channel_chat_name">رسائل المحادثة</string>
     <string name="notif_channel_chat_description">رسائل جديدة من مستخدمين آخرين بخصوص إعلاناتك</string>
+    <string name="notif_unread_messages_summary">لديك %1$d رسائل غير مقروءة</string>
 
     <!-- Profile verification -->
 

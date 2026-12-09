@@ -5,6 +5,27 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- OEM launcher badge permissions (Samsung, Huawei, Sony, OPPO, HTC, etc.) -->
+    <uses-permission android:name="com.sec.android.provider.badge.permission.READ" />
+    <uses-permission android:name="com.sec.android.provider.badge.permission.WRITE" />
+    <uses-permission android:name="com.huawei.android.launcher.permission.CHANGE_BADGE" />
+    <uses-permission android:name="com.huawei.android.launcher.permission.READ_SETTINGS" />
+    <uses-permission android:name="com.huawei.android.launcher.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="com.sonyericsson.home.permission.BROADCAST_BADGE" />
+    <uses-permission android:name="com.sonymobile.home.permission.PROVIDER_INSERT_BADGE" />
+    <uses-permission android:name="com.oppo.launcher.permission.READ_SETTINGS" />
+    <uses-permission android:name="com.oppo.launcher.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="com.htc.launcher.permission.READ_SETTINGS" />
+    <uses-permission android:name="com.htc.launcher.permission.UPDATE_SHORTCUT" />
+    <uses-permission android:name="com.transsion.XOSLauncher.permission.CHANGE_BADGE" />
+    <uses-permission android:name="com.transsion.XOSLauncher.permission.READ_SETTINGS" />
+    <uses-permission android:name="com.transsion.XOSLauncher.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="com.transsion.hilauncher.permission.CHANGE_BADGE" />
+    <uses-permission android:name="com.transsion.hilauncher.permission.READ_SETTINGS" />
+    <uses-permission android:name="com.transsion.hilauncher.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="com.mediatek.permission.WRITE_UNREAD" />
+    <uses-permission android:name="android.permission.APP_NOTIFICATION_BADGE" />
+
     <application
         android:name=".App"
         android:networkSecurityConfig="@xml/network_security_config"
@@ -152,7 +173,7 @@
             android:resource="@drawable/ic_notification" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/find_primary" />
+            android:resource="@color/notification_bg_white" />
     </application>
 
 </manifest>

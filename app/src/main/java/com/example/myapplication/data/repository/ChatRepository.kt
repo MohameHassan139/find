@@ -5,6 +5,9 @@ import com.example.myapplication.chat.model.ConversationUpdate
 import com.example.myapplication.chat.model.CreateConversationRequest
 import com.example.myapplication.chat.model.Message
 import com.example.myapplication.chat.model.MessagesResponse
+import com.example.myapplication.chat.model.PresenceUpdateRequest
+import com.example.myapplication.chat.model.RealtimeConfig
+import com.example.myapplication.chat.model.BroadcastingAuthRequest
 import com.example.myapplication.chat.model.SendMessageRequest
 import com.example.myapplication.data.ApiResult
 import com.example.myapplication.data.apiCall
@@ -44,4 +47,22 @@ class ChatRepository(private val api: FindApiService) {
     suspend fun setFavorite(conversationId: String, favorite: Boolean): ApiResult<Conversation?> =
         if (favorite) apiCall({ api.favoriteConversation(conversationId) }) { it.body()?.data }
         else apiCall({ api.unfavoriteConversation(conversationId) }) { it.body()?.data }
+
+    suspend fun realtimeConfig(): ApiResult<RealtimeConfig?> =
+        apiCall({ api.getRealtimeConfig() }) { it.body()?.data }
+
+    suspend fun authorizeChannel(
+        authEndpoint: String,
+        socketId: String,
+        channelName: String
+    ): ApiResult<String?> =
+        apiCall({
+            api.authorizeBroadcastingChannel(
+                authEndpoint = authEndpoint,
+                body = BroadcastingAuthRequest(socketId = socketId, channelName = channelName)
+            )
+        }) { it.body()?.auth }
+
+    suspend fun reportPresence(online: Boolean): ApiResult<Unit> =
+        apiCall { api.reportPresence(PresenceUpdateRequest(online)) }
 }

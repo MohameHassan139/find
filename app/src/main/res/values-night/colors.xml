@@ -47,7 +47,7 @@
     <color name="chats_item_title">#FFFFFF</color>
     <color name="chats_item_subtitle">#CCCCCC</color>
     <color name="chats_item_time">#CCCCCC</color>
-    <color name="chats_item_divider">#555555</color>
+    <color name="chats_item_divider">#26FFFFFF</color>
 
     <!-- Surface colors (used in place of hardcoded whites) -->
     <color name="surface_primary">#FF252525</color>

@@ -138,9 +138,10 @@
     <string name="yesterday">Yesterday</string>
 
     <!-- Push notifications -->
-    <string name="notif_channel_chat_id" translatable="false">chat_messages</string>
+    <string name="notif_channel_chat_id" translatable="false">chat_messages_v2</string>
     <string name="notif_channel_chat_name">Chat Messages</string>
     <string name="notif_channel_chat_description">New incoming chat messages regarding your listings</string>
+    <string name="notif_unread_messages_summary">You have %1$d unread messages</string>
 
     <!-- Profile verification -->
 

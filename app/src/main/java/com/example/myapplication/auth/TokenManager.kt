@@ -1,6 +1,7 @@
 package com.example.myapplication.auth
 
 import android.content.Context
+import com.example.myapplication.chat.realtime.RealtimeChatCoordinator
 import com.example.myapplication.crash.CrashReporting
 import com.example.myapplication.security.SecureTokenStore
 import com.example.myapplication.utils.ModerationState
@@ -62,6 +63,9 @@ object TokenManager {
             avatar = user.avatar ?: getAvatar(context),
             userId = user.id.takeIf { it != 0 }?.toString() ?: getUserId(context)
         )
+        if (user.id != 0) {
+            RealtimeChatCoordinator.onUserIdUpdated(user.id)
+        }
     }
 
     fun updateAvatar(context: Context, avatarUrl: String) {
@@ -72,9 +76,12 @@ object TokenManager {
 
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager)?.cancelAll()
+        com.example.myapplication.utils.AppBadgeHelper.updateBadge(context, 0)
         // Per-account state that must not leak into the next session on a
         // shared device (mirrors the other clients' logout handling).
         ModerationState.reset()
         CrashReporting.clearUserId()
+        RealtimeChatCoordinator.onSessionCleared()
     }
 }

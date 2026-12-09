@@ -1,20 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg_screen"
-    android:layoutDirection="locale">
+    android:background="@color/surface_primary"
+    android:layoutDirection="locale"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <!-- Top Bar (appbar + search header) -->
     <LinearLayout
         android:id="@+id/topBar"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/header_bg"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <include layout="@layout/layout_appbar" />
 
@@ -94,24 +98,23 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <!-- Divider line below chips -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/chats_item_divider" />
-
     </LinearLayout>
 
-    <!-- Content Area wrapped in SwipeRefreshLayout -->
+    <!-- Content Area wrapped in SwipeRefreshLayout extending behind floating bottom nav -->
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:background="@color/surface_primary"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:background="@color/surface_primary">
 
             <!-- Shimmer Loading -->
             <com.facebook.shimmer.ShimmerFrameLayout
@@ -137,6 +140,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="@color/surface_primary"
+                android:paddingBottom="140dp"
                 android:clipToPadding="false" />
 
             <!-- Empty / Error state wrapped in scrollable container filling screen -->
@@ -144,7 +148,9 @@
                 android:id="@+id/emptyScrollView"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:background="@color/surface_primary"
                 android:fillViewport="true"
+                android:clipToPadding="false"
                 android:visibility="gone">
 
                 <FrameLayout
@@ -158,6 +164,8 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:orientation="vertical"
+                        android:paddingBottom="110dp"
+                        android:clipToPadding="false"
                         android:visibility="gone">
 
                         <ImageView
@@ -183,6 +191,8 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:orientation="vertical"
+                        android:paddingBottom="110dp"
+                        android:clipToPadding="false"
                         android:visibility="gone">
 
                         <ImageView
@@ -218,13 +228,16 @@
         </FrameLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <!-- Bottom Nav -->
+    <!-- Floating Bottom Nav -->
     <include
         android:id="@+id/cvBottomNav"
         layout="@layout/layout_bottom_nav"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="0dp"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

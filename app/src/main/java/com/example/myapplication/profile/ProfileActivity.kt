@@ -16,6 +16,7 @@ import com.example.myapplication.SharedCategoriesViewModel
 import com.example.myapplication.auth.TokenManager
 import com.example.myapplication.auth.UpdateProfileRequest
 import com.example.myapplication.auth.PhoneAuthActivity
+import com.example.myapplication.chat.realtime.RealtimeChatCoordinator
 import com.example.myapplication.databinding.ActivityProfileBinding
 import com.example.myapplication.utils.HomeHeaderHelper
 import com.example.myapplication.utils.LocaleHelper
@@ -207,7 +208,10 @@ class ProfileActivity : BaseActivity() {
     private fun signOut() {
         val isLoggedIn = TokenManager.getToken(this) != null
         lifecycleScope.launch {
-            if (isLoggedIn) AppContainer.auth.signOut()
+            if (isLoggedIn) {
+                RealtimeChatCoordinator.reportOfflineBeforeLogout()
+                AppContainer.auth.signOut()
+            }
             TokenManager.clear(this@ProfileActivity)
             startActivity(Intent(this@ProfileActivity, PhoneAuthActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

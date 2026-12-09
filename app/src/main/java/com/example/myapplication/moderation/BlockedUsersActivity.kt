@@ -131,16 +131,7 @@ class BlockedUsersAdapter(
                 user.blockedAt,
                 itemView.context.getString(R.string.yesterday)
             )
-            if (!user.avatar.isNullOrEmpty()) {
-                Glide.with(ivAvatar.context)
-                    .load(user.avatar)
-                    .placeholder(R.drawable.ic_avatar_placeholder)
-                    .error(R.drawable.ic_avatar_placeholder)
-                    .circleCrop()
-                    .into(ivAvatar)
-            } else {
-                ivAvatar.setImageResource(R.drawable.ic_avatar_placeholder)
-            }
+            com.example.myapplication.utils.AvatarLoader.loadCircle(ivAvatar, user.avatar)
             btnUnblock.setOnClickListener { onUnblock(user) }
         }
     }

@@ -43,6 +43,7 @@
 # JSON manually rather than through a typed Retrofit call).
 -keep class com.example.myapplication.auth.** { <fields>; }
 -keep class com.example.myapplication.chat.model.** { <fields>; }
+-keep class com.example.myapplication.chat.realtime.** { <fields>; }
 -keep class com.example.myapplication.favorites.** { <fields>; }
 -keep class com.example.myapplication.models.** { <fields>; }
 -keep class com.example.myapplication.DetailListing { <fields>; }

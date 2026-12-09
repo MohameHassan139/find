@@ -279,18 +279,18 @@
 
         </LinearLayout>
 
-        <!-- Region row — shown after chips row is visible -->
+        <!-- Region row — shown after chips row is visible (44dp yellow strip + 3dp bottom divider) -->
         <LinearLayout
             android:id="@+id/llRegionRow"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/home_tab_height"
+            android:layout_height="47dp"
             android:orientation="horizontal"
             android:weightSum="2"
             android:gravity="start|center_vertical"
             android:layoutDirection="locale"
             android:paddingHorizontal="10dp"
             android:paddingTop="0dp"
-            android:paddingBottom="0dp"
+            android:paddingBottom="@dimen/tab_row_strip"
             android:background="@drawable/bg_tab_row"
             android:visibility="gone">
 

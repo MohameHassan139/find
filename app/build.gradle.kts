@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.livedata.ktx)
+    implementation(libs.androidx.lifecycle.process)
     implementation("androidx.gridlayout:gridlayout:1.0.0")
     implementation(libs.glide)
 

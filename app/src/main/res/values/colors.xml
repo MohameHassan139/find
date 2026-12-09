@@ -3,6 +3,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="find_primary">#C8A96E</color>
+    <color name="notification_bg_white">#FFFFFFFF</color>
     <color name="find_active_blue">#2196F3</color>
     <color name="find_gray_bg">#F5F5F5</color>
     <color name="category_card_bg">#FFFFFF</color>
@@ -61,7 +62,7 @@
     <color name="chats_item_title">#000000</color>
     <color name="chats_item_subtitle">#000000</color>
     <color name="chats_item_time">#000000</color>
-    <color name="chats_item_divider">#000000</color>
+    <color name="chats_item_divider">#26000000</color>
 
     <!-- Surface colors (defined in colors_surface.xml) -->
 

@@ -1,5 +1,6 @@
 package com.example.myapplication.notifications
 
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -99,6 +100,11 @@ class NotificationsActivity : BaseActivity() {
         SwipeRefreshHelper.setup(binding.swipeRefresh) { loadNotifications(isPullToRefresh = true) }
 
         loadNotifications()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        BottomNavHelper.refreshChatBadge(this)
     }
 
     private fun loadNotifications(isPullToRefresh: Boolean = false) {

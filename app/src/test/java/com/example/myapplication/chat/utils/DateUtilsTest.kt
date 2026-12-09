@@ -3,6 +3,8 @@ package com.example.myapplication.chat.utils
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.text.SimpleDateFormat
@@ -115,5 +117,41 @@ class DateUtilsTest {
 
         val result = DateUtils.formatConversationTime(asUtcString(target), "Yesterday")
         assertEquals(expected, result)
+    }
+
+    // ── ISO-8601 microseconds, offsets, and 45s + is_online presence ────────
+
+    @Test
+    fun parseTimestamp_microsecondIso_doesNotShiftIntoFuture() {
+        val base = DateUtils.parseTimestamp("2026-12-08T20:35:00Z")
+        val micros = DateUtils.parseTimestamp("2026-12-08T20:35:00.800000Z")
+        assertNotNull(base)
+        assertNotNull(micros)
+        assertEquals(800L, micros!!.time - base!!.time)
+    }
+
+    @Test
+    fun parseTimestamp_timezoneOffset_parsesToSameUtcInstant() {
+        val utc = DateUtils.parseTimestamp("2026-12-08T20:35:00Z")
+        val riyadh = DateUtils.parseTimestamp("2026-12-08T23:35:00+03:00")
+        assertNotNull(utc)
+        assertNotNull(riyadh)
+        assertEquals(utc!!.time, riyadh!!.time)
+        assertTrue(DateUtils.isSameInstant("2026-12-08T20:35:00.000000Z", "2026-12-08T20:35:00Z"))
+    }
+
+    @Test
+    fun isUserOnline_enforces45SecondWindowAndOnlineFlag() {
+        val baseIso = "2026-12-08T20:35:00.500000Z"
+        val baseMillis = DateUtils.parseTimestamp(baseIso)!!.time
+
+        // Online = is_online != false AND last_seen_at within 45 seconds
+        assertTrue(DateUtils.isUserOnline(baseIso, isOnline = true, nowMillis = baseMillis + 10_000L))
+        assertTrue(DateUtils.isUserOnline(baseIso, isOnline = null, nowMillis = baseMillis + 45_000L))
+        assertFalse(DateUtils.isUserOnline(baseIso, isOnline = true, nowMillis = baseMillis + 46_000L))
+
+        // Instant offline when presence event sets is_online = false, even 1 second after last_seen_at
+        assertFalse(DateUtils.isUserOnline(baseIso, isOnline = false, nowMillis = baseMillis + 1_000L))
+        assertFalse(DateUtils.isUserOnline(null, isOnline = true, nowMillis = baseMillis))
     }
 }

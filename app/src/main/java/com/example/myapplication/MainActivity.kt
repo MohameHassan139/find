@@ -733,12 +733,10 @@ class MainActivity : BaseActivity() {
         }
 
         binding.spinnerRegion.setOnClickListener {
-            val popup = android.widget.PopupMenu(this, binding.spinnerRegion)
-            regions.forEachIndexed { i, r ->
-                popup.menu.add(0, i, i, LocaleHelper.localizedName(this, r.nameAr, r.nameEn))
-            }
-            popup.setOnMenuItemClickListener { item ->
-                val region = regions[item.itemId]
+            val labels = regions.map { r -> LocaleHelper.localizedName(this, r.nameAr, r.nameEn) }
+            val currentIdx = regions.indexOfFirst { it.id == vm.catRegId }.let { if (it >= 0) it else 0 }
+            showAlignedDropdown(binding.spinnerRegion, binding.ivRegionChevron, labels, currentIdx) { index ->
+                val region = regions[index]
                 if (region.isAllOption()) {
                     resetRegionPill()
                     applyBodyState(BodyState.LOADING)
@@ -750,9 +748,7 @@ class MainActivity : BaseActivity() {
                     vm.selectRegion(region.id)
                     buildCityDropdown(region.id)
                 }
-                true
             }
-            popup.show()
         }
     }
 
@@ -766,12 +762,10 @@ class MainActivity : BaseActivity() {
         resetCityPill()
 
         binding.spinnerCity.setOnClickListener {
-            val popup = android.widget.PopupMenu(this, binding.spinnerCity)
-            cities.forEachIndexed { i, c ->
-                popup.menu.add(0, i, i, LocaleHelper.localizedName(this, c.nameAr, c.nameEn))
-            }
-            popup.setOnMenuItemClickListener { item ->
-                val city = cities[item.itemId]
+            val labels = cities.map { c -> LocaleHelper.localizedName(this, c.nameAr, c.nameEn) }
+            val currentIdx = cities.indexOfFirst { it.id == vm.catCityId }.let { if (it >= 0) it else 0 }
+            showAlignedDropdown(binding.spinnerCity, binding.ivCityChevron, labels, currentIdx) { index ->
+                val city = cities[index]
                 if (city.isAllOption()) {
                     resetCityPill()
                     applyBodyState(BodyState.LOADING)
@@ -781,10 +775,109 @@ class MainActivity : BaseActivity() {
                     applyBodyState(BodyState.LOADING)
                     vm.selectCity(city)
                 }
-                true
             }
-            popup.show()
         }
+    }
+
+    /**
+     * Shows a dropdown menu whose left and right vertical borders align 1:1 with [anchor]
+     * (matching iOS DropdownButton / DropdownOverlayView).
+     */
+    private fun showAlignedDropdown(
+        anchor: View,
+        chevron: android.widget.ImageView,
+        options: List<String>,
+        selectedIndex: Int,
+        onSelect: (Int) -> Unit
+    ) {
+        if (options.isEmpty() || anchor.width <= 0) return
+        val density = resources.displayMetrics.density
+        val rowHeightPx = (44 * density).toInt()
+        val maxMenuHeightPx = (300 * density).toInt()
+        val padH = (12 * density).toInt()
+
+        val listView = android.widget.ListView(this).apply {
+            divider = android.graphics.drawable.ColorDrawable(0x26000000)
+            dividerHeight = (0.5f * density).toInt().coerceAtLeast(1)
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+
+        var popupRef: android.widget.PopupWindow? = null
+        listView.adapter = object : android.widget.BaseAdapter() {
+            override fun getCount(): Int = options.size
+            override fun getItem(position: Int): Any = options[position]
+            override fun getItemId(position: Int): Long = position.toLong()
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup?): View {
+                val tv = (convertView as? TextView) ?: TextView(this@MainActivity).apply {
+                    layoutParams = android.widget.AbsListView.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                        rowHeightPx
+                    )
+                    gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+                    textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                    setPadding(padH, 0, padH, 0)
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    includeFontPadding = false
+                    textSize = 15f
+                }
+                val isSel = position == selectedIndex
+                tv.text = options[position]
+                tv.setTypeface(FindFonts.typeface(this@MainActivity), if (isSel) Typeface.BOLD else Typeface.NORMAL)
+                tv.setTextColor(getColor(R.color.tab_row_text))
+                tv.setBackgroundColor(if (isSel) 0x14F5C518 else android.graphics.Color.TRANSPARENT)
+                return tv
+            }
+        }
+
+        val totalHeight = (options.size * rowHeightPx + (options.size - 1).coerceAtLeast(0))
+            .coerceAtMost(maxMenuHeightPx)
+
+        val cardBg = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = 10f * density
+            setColor(getColor(R.color.tab_bar_bg))
+            setStroke((1f * density).toInt().coerceAtLeast(1), getColor(R.color.tab_row_pill_stroke))
+        }
+
+        val container = android.widget.FrameLayout(this).apply {
+            background = cardBg
+            clipToOutline = true
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            addView(
+                listView,
+                android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    totalHeight
+                )
+            )
+        }
+
+        val popup = android.widget.PopupWindow(
+            container,
+            anchor.width,
+            totalHeight,
+            true
+        ).apply {
+            isOutsideTouchable = true
+            elevation = 8f * density
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        }
+        popupRef = popup
+
+        listView.setOnItemClickListener { _, _, position, _ ->
+            popupRef?.dismiss()
+            onSelect(position)
+        }
+
+        val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        chevron.animate().rotation(if (isRtl) -90f else 90f).setDuration(150).start()
+        popup.setOnDismissListener {
+            chevron.animate().rotation(0f).setDuration(150).start()
+        }
+
+        popup.showAsDropDown(anchor, 0, (2 * density).toInt())
     }
 
     // ── Pill highlight helpers ────────────────────────────────────────────────
@@ -894,6 +987,10 @@ class MainActivity : BaseActivity() {
         val targetType = intent.getStringExtra("target_type")
         if (!conversationId.isNullOrBlank() || targetType == "conversation") {
             val targetId = conversationId ?: intent.getStringExtra("target_id")
+            if (!targetId.isNullOrBlank()) {
+                (getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager)
+                    ?.cancel(targetId.hashCode())
+            }
             intent.removeExtra("conversation_id")
             intent.removeExtra("target_id")
             intent.removeExtra("target_type")

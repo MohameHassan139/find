@@ -22,6 +22,7 @@ import com.example.myapplication.MainActivity
 import com.example.myapplication.NavScreen
 import com.example.myapplication.R
 import com.example.myapplication.SharedCategoriesViewModel
+import com.example.myapplication.chat.realtime.RealtimeChatCoordinator
 import com.example.myapplication.crash.CrashReporting
 import com.example.myapplication.data.ApiResult
 import com.example.myapplication.data.AppContainer
@@ -273,6 +274,7 @@ class PhoneAuthActivity : BaseActivity() {
                             )
                             body.user?.id?.toString()?.let { CrashReporting.setUserId(it) }
                             PushTokenManager.refreshAndUploadIfNeededAsync(this@PhoneAuthActivity)
+                            RealtimeChatCoordinator.onLogin()
                             goToMain()
                         } else {
                             toast(body?.message ?: getString(R.string.verification_failed))

@@ -6,13 +6,13 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.example.myapplication.R
 import com.example.myapplication.chat.model.Conversation
 import com.example.myapplication.chat.utils.DateUtils
 import com.example.myapplication.chat.utils.LastSentManager
 import com.example.myapplication.auth.TokenManager
 import com.example.myapplication.databinding.ItemConversationBinding
+import com.example.myapplication.utils.AvatarLoader
 
 class ConversationsAdapter(
     private val onClick: (Conversation) -> Unit,
@@ -111,22 +111,12 @@ class ConversationsAdapter(
                 }
             }
 
-            if (!otherAvatar.isNullOrEmpty()) {
-                Glide.with(b.ivAvatar.context)
-                    .load(otherAvatar)
-                    .placeholder(R.drawable.ic_avatar_placeholder)
-                    .error(R.drawable.ic_avatar_placeholder)
-                    .circleCrop()
-                    .into(b.ivAvatar)
-            } else {
-                b.ivAvatar.setImageResource(R.drawable.ic_avatar_placeholder)
-            }
+            AvatarLoader.loadCircle(b.ivAvatar, otherAvatar)
 
-            // Green online dot on the avatar, same 2-minute presence rule as
-            // the chat room (DateUtils.formatLastSeen) and the same corner
-            // offset as ChatActivity's badge.
+            // Green online dot on the avatar using the 45-second + is_online presence rule
+            // (DateUtils.formatLastSeen) and the same corner offset as ChatActivity's badge.
             val isOnline = DateUtils.formatLastSeen(
-                conv.otherUser?.lastSeenAt, itemView.context
+                conv.otherUser?.lastSeenAt, itemView.context, conv.otherUser?.isOnline
             ).second
             b.vOnlineBadge.visibility = if (isOnline) View.VISIBLE else View.GONE
             if (isOnline) {

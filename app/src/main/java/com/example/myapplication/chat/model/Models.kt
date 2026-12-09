@@ -89,10 +89,19 @@ data class OtherUser(
     val id: Int = 0,
     val name: String?,
     val avatar: String?,
-    @SerializedName("last_seen_at") val lastSeenAt: String?
+    @SerializedName("last_seen_at") val lastSeenAt: String?,
+    @SerializedName("is_online") val isOnline: Boolean? = null
 ) : Parcelable {
     constructor(parcel: Parcel) : this(
-        parcel.readInt(), parcel.readString(), parcel.readString(), parcel.readString()
+        parcel.readInt(),
+        parcel.readString(),
+        parcel.readString(),
+        parcel.readString(),
+        when (parcel.readByte().toInt()) {
+            1 -> true
+            0 -> false
+            else -> null
+        }
     )
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {
@@ -100,6 +109,11 @@ data class OtherUser(
         parcel.writeString(name)
         parcel.writeString(avatar)
         parcel.writeString(lastSeenAt)
+        parcel.writeByte(when (isOnline) {
+            true -> 1
+            false -> 0
+            null -> -1
+        }.toByte())
     }
 
     override fun describeContents() = 0
@@ -119,6 +133,7 @@ data class ConversationUpdate(
     @SerializedName("last_message_at") val lastMessageAt: String?,
     @SerializedName("my_unread") val myUnread: Int? = null,
     @SerializedName("other_user_last_seen_at") val otherUserLastSeenAt: String? = null,
+    @SerializedName("other_user_online") val otherUserOnline: Boolean? = null,
     @SerializedName("is_favorite") val isFavorite: Boolean? = false,
     @SerializedName("last_message_sender_user_id") val lastMessageSenderUserId: Int? = null,
     @SerializedName("last_message_status") val lastMessageStatus: String? = null
@@ -215,3 +230,32 @@ data class AppNotification(
             else (bodyAr ?: body ?: bodyEn.orEmpty())
         }
 }
+
+// ─── Realtime & Presence ──────────────────────────────────────────────────────
+
+data class RealtimeConfigResponse(
+    @SerializedName("data") val data: RealtimeConfig?
+)
+
+data class RealtimeConfig(
+    @SerializedName("enabled") val enabled: Boolean = false,
+    @SerializedName("key") val key: String? = null,
+    @SerializedName("host") val host: String? = null,
+    @SerializedName("port") val port: Int? = null,
+    @SerializedName("scheme") val scheme: String? = null,
+    @SerializedName("auth_endpoint") val authEndpoint: String? = null
+)
+
+data class BroadcastingAuthRequest(
+    @SerializedName("socket_id") val socketId: String,
+    @SerializedName("channel_name") val channelName: String
+)
+
+data class BroadcastingAuthResponse(
+    @SerializedName("auth") val auth: String?,
+    @SerializedName("channel_data") val channelData: String? = null
+)
+
+data class PresenceUpdateRequest(
+    @SerializedName("online") val online: Boolean
+)

@@ -1,10 +1,12 @@
 package com.example.myapplication.chat.ui.chat
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import com.example.myapplication.BaseActivity
+import com.example.myapplication.BottomNavHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.example.myapplication.R
@@ -14,6 +16,7 @@ import com.example.myapplication.chat.utils.DateUtils
 import com.example.myapplication.chat.utils.LastSentManager
 import com.example.myapplication.chat.utils.Result
 import com.example.myapplication.databinding.ActivityChatBinding
+import com.example.myapplication.utils.AvatarLoader
 import com.example.myapplication.utils.LocaleHelper
 import com.example.myapplication.utils.ModerationDialogs
 import com.example.myapplication.utils.ModerationState
@@ -23,9 +26,12 @@ import android.text.TextWatcher
 import android.text.style.ForegroundColorSpan
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.example.myapplication.push.PushEvents
 import com.example.myapplication.push.FcmService
@@ -67,12 +73,32 @@ class ChatActivity : BaseActivity() {
         setupObservers()
         setupKeyboardHandling()
 
-        viewModel.init(conversation.id, conversation.otherUser?.lastSeenAt)
+        viewModel.init(
+            convId = conversation.id,
+            otherUserId = conversation.otherUser?.id ?: 0,
+            initialLastSeen = conversation.otherUser?.lastSeenAt,
+            initialIsOnline = conversation.otherUser?.isOnline
+        )
 
         lifecycleScope.launch {
             PushEvents.messageReceived.collect { convId ->
                 if (convId.isEmpty() || convId == conversation.id) {
-                    viewModel.loadMessages()
+                    viewModel.refreshMessagesSilently()
+                }
+            }
+        }
+
+        // Re-evaluate the 45-second online window periodically while visible so stale
+        // timestamps transition from "Online" to "Last seen …" even without new events.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    delay(15_000L)
+                    val presence = viewModel.otherUserPresence.value
+                    updateStatus(
+                        lastSeenAt = presence?.lastSeenAt ?: conversation.otherUser?.lastSeenAt,
+                        isOnlineFlag = presence?.isOnline ?: conversation.otherUser?.isOnline
+                    )
                 }
             }
         }
@@ -81,7 +107,22 @@ class ChatActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         FcmService.activeConversationId = conversation.id
-        (getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager)?.cancel(conversation.id.hashCode())
+        viewModel.onScreenResumed()
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        nm?.cancel(conversation.id.hashCode())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            // Also clear any system-posted FCM notifications for this conversation
+            nm?.activeNotifications?.forEach { sbn ->
+                if (sbn.id != conversation.id.hashCode()) {
+                    val extras = sbn.notification?.extras
+                    val targetConv = extras?.getString("conversation_id") ?: extras?.getString("target_id")
+                    if (targetConv == conversation.id) {
+                        nm.cancel(sbn.tag, sbn.id)
+                    }
+                }
+            }
+        }
+        BottomNavHelper.refreshChatBadge(this)
     }
 
     override fun onPause() {
@@ -141,12 +182,9 @@ class ChatActivity : BaseActivity() {
         val otherAvatar = conversation.otherUser?.avatar
 
         binding.tvChatName.text = otherName ?: getString(R.string.chat_default_name)
-        updateStatus(conversation.otherUser?.lastSeenAt)
+        updateStatus(conversation.otherUser?.lastSeenAt, conversation.otherUser?.isOnline)
 
-        if (!otherAvatar.isNullOrEmpty()) {
-            Glide.with(this).load(otherAvatar).placeholder(R.drawable.ic_avatar_placeholder)
-                .circleCrop().into(binding.ivChatAvatar)
-        }
+        AvatarLoader.loadCircle(binding.ivChatAvatar, otherAvatar)
 
         findViewById<android.widget.ImageButton>(R.id.btnBack).setOnClickListener { finishWithPop() }
         findViewById<android.widget.ImageButton>(R.id.btnMenu).setOnClickListener {
@@ -157,8 +195,8 @@ class ChatActivity : BaseActivity() {
         binding.btnChatModeration.setOnClickListener { showChatOptionsMenu() }
     }
 
-    private fun updateStatus(lastSeenAt: String?) {
-        val (statusText, isOnline) = DateUtils.formatLastSeen(lastSeenAt, this)
+    private fun updateStatus(lastSeenAt: String?, isOnlineFlag: Boolean? = null) {
+        val (statusText, isOnline) = DateUtils.formatLastSeen(lastSeenAt, this, isOnlineFlag)
         binding.tvChatStatus.text = statusText
         // Online: show "Online now" in green under the name, plus the green
         // avatar badge. Offline: show the last-seen text in the muted color.
@@ -354,8 +392,8 @@ class ChatActivity : BaseActivity() {
     }
 
     private fun setupObservers() {
-        viewModel.otherUserLastSeen.observe(this) { lastSeen ->
-            updateStatus(lastSeen)
+        viewModel.otherUserPresence.observe(this) { presence ->
+            updateStatus(presence?.lastSeenAt, presence?.isOnline)
         }
 
         viewModel.messages.observe(this) { result ->
@@ -374,15 +412,13 @@ class ChatActivity : BaseActivity() {
                             LastSentManager.recordReceived(this@ChatActivity, conversation.id, lastMsg.text ?: "")
                         }
                     }
-                    // loadOlderMessages() prepends history (same last message,
-                    // more items, different first message) — don't yank the
-                    // user back to the bottom when that happens.
+                    // Only scroll to bottom on initial load or when a new message is appended at
+                    // the end — don't yank scroll position on history prepends or tick updates.
                     val oldLastId = adapter.currentList.lastOrNull()?.id
-                    val isPrepend = oldLastId != null &&
-                        result.data.size > adapter.itemCount &&
-                        result.data.lastOrNull()?.id == oldLastId
+                    val shouldScrollToBottom = oldLastId == null ||
+                        (result.data.isNotEmpty() && result.data.lastOrNull()?.id != oldLastId)
                     adapter.submitList(result.data) {
-                        if (!isPrepend) {
+                        if (shouldScrollToBottom && adapter.itemCount > 0) {
                             binding.rvMessages.scrollToPosition(adapter.itemCount - 1)
                         }
                     }
