@@ -6,17 +6,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.Person
 import androidx.core.content.ContextCompat
-import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.graphics.drawable.IconCompat
 import com.example.myapplication.R
 import com.example.myapplication.chat.ui.conversations.ConversationsActivity
 import com.example.myapplication.data.AppContainer
@@ -48,6 +42,7 @@ class FcmService : FirebaseMessagingService() {
         var activeConversationId: String? = null
 
         fun ensureChannel(context: Context) {
+            runCatching { ShortcutManagerCompat.removeAllDynamicShortcuts(context.applicationContext) }
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
             val channelId = context.getString(R.string.notif_channel_chat_id)
@@ -61,58 +56,6 @@ class FcmService : FirebaseMessagingService() {
                 setShowBadge(true)
             }
             manager.createNotificationChannel(channel)
-        }
-
-        /**
-         * Full-color white background (#FFFFFF) + black Finds mark (#000000) bitmap
-         * for notification largeIcon and legacy conversation icons.
-         */
-        fun getAppIconBitmap(context: Context): Bitmap? {
-            return try {
-                val size = 192
-                val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-                val canvas = Canvas(bitmap)
-                canvas.drawColor(Color.WHITE)
-                val fg = ContextCompat.getDrawable(context, R.mipmap.ic_launcher_foreground)
-                if (fg != null) {
-                    // Crop out the 18/108 (1/6) adaptive outer bleed so the black symbol fills cleanly
-                    val bleed = size / 4
-                    fg.setBounds(-bleed, -bleed, size + bleed, size + bleed)
-                    fg.draw(canvas)
-                } else {
-                    val legacy = ContextCompat.getDrawable(context, R.mipmap.ic_launcher) ?: return null
-                    legacy.setBounds(0, 0, size, size)
-                    legacy.draw(canvas)
-                }
-                bitmap
-            } catch (_: Exception) {
-                null
-            }
-        }
-
-        /**
-         * Adaptive white-background + black-symbol IconCompat so every Android 8+ OEM mask
-         * (rounded square on ColorOS/One UI/HyperOS, circle on Pixel) renders a pure white
-         * background with the black Finds symbol inside.
-         */
-        private fun getWhiteBgBlackSymbolIcon(context: Context): IconCompat? {
-            return try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    val size = 288
-                    val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-                    val canvas = Canvas(bitmap)
-                    canvas.drawColor(Color.WHITE)
-                    val fg = ContextCompat.getDrawable(context, R.mipmap.ic_launcher_foreground)
-                    if (fg != null) {
-                        fg.setBounds(0, 0, size, size)
-                        fg.draw(canvas)
-                        return IconCompat.createWithAdaptiveBitmap(bitmap)
-                    }
-                }
-                getAppIconBitmap(context)?.let { IconCompat.createWithBitmap(it) }
-            } catch (_: Exception) {
-                getAppIconBitmap(context)?.let { IconCompat.createWithBitmap(it) }
-            }
         }
 
         fun postChatNotification(
@@ -142,36 +85,14 @@ class FcmService : FirebaseMessagingService() {
 
             val safeBadge = badgeCount.coerceAtLeast(1)
             val channelId = appContext.getString(R.string.notif_channel_chat_id)
-            val shortcutId = "chat_${conversationId?.takeIf { it.isNotBlank() } ?: "general"}"
-            val brandIcon = getWhiteBgBlackSymbolIcon(appContext)
             val senderLabel = title.ifBlank { appContext.getString(R.string.app_name) }
-            val sender = Person.Builder()
-                .setName(senderLabel)
-                .setKey(shortcutId)
-                .apply { if (brandIcon != null) setIcon(brandIcon) }
-                .build()
 
-            runCatching {
-                val shortcutIntent = Intent(openIntent).apply { action = Intent.ACTION_VIEW }
-                val shortcut = ShortcutInfoCompat.Builder(appContext, shortcutId)
-                    .setShortLabel(senderLabel)
-                    .setLongLived(true)
-                    .setPerson(sender)
-                    .apply { if (brandIcon != null) setIcon(brandIcon) }
-                    .setIntent(shortcutIntent)
-                    .build()
-                ShortcutManagerCompat.pushDynamicShortcut(appContext, shortcut)
-            }
-
-            val messagingStyle = NotificationCompat.MessagingStyle(sender)
-                .addMessage(body, System.currentTimeMillis(), sender)
-
+            // Standard notification without MessagingStyle or custom largeIcon so SystemUI
+            // (HyperOS/MIUI, ColorOS, One UI, etc.) renders the native vector App Icon directly
+            // at exact launcher size and sharpness with no secondary bottom-right sub-icon badge.
             val notification = NotificationCompat.Builder(appContext, channelId)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setLargeIcon(getAppIconBitmap(appContext))
-                .setColor(Color.WHITE)
-                .setStyle(messagingStyle)
-                .setShortcutId(shortcutId)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setContentTitle(senderLabel)
                 .setContentText(body)
@@ -196,8 +117,8 @@ class FcmService : FirebaseMessagingService() {
         }
 
         /**
-         * Ensures Android 8+ launchers (such as Infinix XOS, Pixel, One UI, MIUI) always see an
-         * active notification carrying `.setNumber(unreadCount)` whenever unread messages > 0,
+         * Ensures Android 8+ launchers (such as Infinix XOS, Pixel, One UI, MIUI/HyperOS) always see
+         * an active notification carrying `.setNumber(unreadCount)` whenever unread messages > 0,
          * even if the app was launched before any push arrived in this session.
          */
         fun syncUnreadSummaryNotification(context: Context, unreadCount: Int) {
@@ -246,34 +167,10 @@ class FcmService : FirebaseMessagingService() {
             val channelId = appContext.getString(R.string.notif_channel_chat_id)
             val summaryTitle = appContext.getString(R.string.app_name)
             val summaryBody = appContext.getString(R.string.notif_unread_messages_summary, unreadCount)
-            val shortcutId = "chat_summary"
-            val brandIcon = getWhiteBgBlackSymbolIcon(appContext)
-            val sender = Person.Builder()
-                .setName(summaryTitle)
-                .setKey(shortcutId)
-                .apply { if (brandIcon != null) setIcon(brandIcon) }
-                .build()
-
-            runCatching {
-                val shortcut = ShortcutInfoCompat.Builder(appContext, shortcutId)
-                    .setShortLabel(summaryTitle)
-                    .setLongLived(true)
-                    .setPerson(sender)
-                    .apply { if (brandIcon != null) setIcon(brandIcon) }
-                    .setIntent(Intent(openIntent).apply { action = Intent.ACTION_VIEW })
-                    .build()
-                ShortcutManagerCompat.pushDynamicShortcut(appContext, shortcut)
-            }
-
-            val messagingStyle = NotificationCompat.MessagingStyle(sender)
-                .addMessage(summaryBody, System.currentTimeMillis(), sender)
 
             val notification = NotificationCompat.Builder(appContext, channelId)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setLargeIcon(getAppIconBitmap(appContext))
-                .setColor(Color.WHITE)
-                .setStyle(messagingStyle)
-                .setShortcutId(shortcutId)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(summaryBody))
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setContentTitle(summaryTitle)
                 .setContentText(summaryBody)
