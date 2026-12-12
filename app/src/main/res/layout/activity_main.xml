@@ -407,32 +407,48 @@
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
             <!-- Case A-1: Top-level category grid (home, no selection) -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvCategoryGrid"
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeRefreshCategories"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@color/category_grid_bg"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:scrollbars="none"
-                android:paddingTop="8dp"
-                android:paddingBottom="104dp"
-                android:paddingHorizontal="8dp"
-                android:visibility="gone" />
+                android:visibility="gone">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvCategoryGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/category_grid_bg"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:scrollbars="none"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="104dp"
+                    android:paddingHorizontal="8dp"
+                    android:visibility="gone" />
+
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             <!-- Case A-2: Sub-category grid (after tapping a top-level category on home) -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvSubCategoryGrid"
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeRefreshSubCategories"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@color/category_grid_bg"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:scrollbars="none"
-                android:paddingTop="8dp"
-                android:paddingBottom="104dp"
-                android:paddingHorizontal="8dp"
-                android:visibility="gone" />
+                android:visibility="gone">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvSubCategoryGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/category_grid_bg"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:scrollbars="none"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="104dp"
+                    android:paddingHorizontal="8dp"
+                    android:visibility="gone" />
+
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             <!-- Home grid loading spinner -->
             <ProgressBar

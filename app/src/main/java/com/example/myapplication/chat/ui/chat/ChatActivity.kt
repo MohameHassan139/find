@@ -20,6 +20,7 @@ import com.example.myapplication.utils.AvatarLoader
 import com.example.myapplication.utils.LocaleHelper
 import com.example.myapplication.utils.ModerationDialogs
 import com.example.myapplication.utils.ModerationState
+import com.example.myapplication.utils.SwipeRefreshHelper
 import android.text.SpannableString
 import android.text.Editable
 import android.text.TextWatcher
@@ -470,6 +471,9 @@ class ChatActivity : BaseActivity() {
         binding.rvMessages.visibility = View.GONE
         binding.layoutError.visibility = View.VISIBLE
         binding.tvErrorMsg.text = message
-        binding.btnRetry.setOnClickListener { viewModel.loadMessages() }
+        binding.btnRetry.setOnClickListener {
+            SwipeRefreshHelper.performRefreshHaptic(it)
+            viewModel.loadMessages()
+        }
     }
 }

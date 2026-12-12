@@ -303,10 +303,11 @@ class MainActivity : BaseActivity() {
 
         val triggerHomeRefresh = {
             vm.refreshHome {
-                SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshListings)
-                SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshEmpty)
+                stopHomeRefreshing()
             }
         }
+        SwipeRefreshHelper.setup(binding.swipeRefreshCategories) { triggerHomeRefresh() }
+        SwipeRefreshHelper.setup(binding.swipeRefreshSubCategories) { triggerHomeRefresh() }
         SwipeRefreshHelper.setup(binding.swipeRefreshListings) { triggerHomeRefresh() }
         SwipeRefreshHelper.setup(binding.swipeRefreshEmpty) { triggerHomeRefresh() }
     }
@@ -321,6 +322,8 @@ class MainActivity : BaseActivity() {
         binding.appBarFilters.addOnOffsetChangedListener(
             com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener { _, verticalOffset ->
             val atTop = (verticalOffset == 0)
+            binding.swipeRefreshCategories.isEnabled = atTop
+            binding.swipeRefreshSubCategories.isEnabled = atTop
             binding.swipeRefreshListings.isEnabled = atTop
             binding.swipeRefreshEmpty.isEnabled = atTop
             val scrolledAway = -verticalOffset
@@ -436,17 +439,33 @@ class MainActivity : BaseActivity() {
 
     private enum class BodyState { CATEGORIES, SUBCATEGORIES, GRID_LOADING, LOADING, ADS, EMPTY }
 
+    private fun stopHomeRefreshing() {
+        SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshCategories)
+        SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshSubCategories)
+        SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshListings)
+        SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshEmpty)
+    }
+
+    private fun isHomeRefreshing(): Boolean {
+        return binding.swipeRefreshCategories.isRefreshing ||
+            binding.swipeRefreshSubCategories.isRefreshing ||
+            binding.swipeRefreshListings.isRefreshing ||
+            binding.swipeRefreshEmpty.isRefreshing
+    }
+
     private fun applyBodyState(state: BodyState) {
-        binding.rvCategoryGrid.visibility    = if (state == BodyState.CATEGORIES)    View.VISIBLE else View.GONE
-        binding.rvSubCategoryGrid.visibility = if (state == BodyState.SUBCATEGORIES) View.VISIBLE else View.GONE
-        binding.pbHomeGrid.visibility        = if (state == BodyState.GRID_LOADING)  View.VISIBLE else View.GONE
-        binding.llListingsShimmer.visibility = if (state == BodyState.LOADING)       View.VISIBLE else View.GONE
-        binding.swipeRefreshListings.visibility = if (state == BodyState.ADS)        View.VISIBLE else View.GONE
-        binding.rvListings.visibility        = if (state == BodyState.ADS)           View.VISIBLE else View.GONE
-        binding.swipeRefreshEmpty.visibility = if (state == BodyState.EMPTY)         View.VISIBLE else View.GONE
-        binding.llEmptyState.visibility      = if (state == BodyState.EMPTY)         View.VISIBLE else View.GONE
+        binding.swipeRefreshCategories.visibility    = if (state == BodyState.CATEGORIES)    View.VISIBLE else View.GONE
+        binding.rvCategoryGrid.visibility            = if (state == BodyState.CATEGORIES)    View.VISIBLE else View.GONE
+        binding.swipeRefreshSubCategories.visibility = if (state == BodyState.SUBCATEGORIES) View.VISIBLE else View.GONE
+        binding.rvSubCategoryGrid.visibility         = if (state == BodyState.SUBCATEGORIES) View.VISIBLE else View.GONE
+        binding.pbHomeGrid.visibility                = if (state == BodyState.GRID_LOADING)  View.VISIBLE else View.GONE
+        binding.llListingsShimmer.visibility         = if (state == BodyState.LOADING)       View.VISIBLE else View.GONE
+        binding.swipeRefreshListings.visibility      = if (state == BodyState.ADS)           View.VISIBLE else View.GONE
+        binding.rvListings.visibility                = if (state == BodyState.ADS)           View.VISIBLE else View.GONE
+        binding.swipeRefreshEmpty.visibility         = if (state == BodyState.EMPTY)         View.VISIBLE else View.GONE
+        binding.llEmptyState.visibility              = if (state == BodyState.EMPTY)         View.VISIBLE else View.GONE
         if (state == BodyState.LOADING) {
-            if (!binding.swipeRefreshListings.isRefreshing && !binding.swipeRefreshEmpty.isRefreshing) {
+            if (!isHomeRefreshing()) {
                 // A new query is loading — its results must start from the top.
                 binding.rvListings.stopScroll()
                 binding.rvListings.scrollToPosition(0)
@@ -527,8 +546,7 @@ class MainActivity : BaseActivity() {
 
         // No paging spinner under the list — pages append silently as you scroll.
         vm.listings.observe(this) { listings ->
-            SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshListings)
-            SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshEmpty)
+            stopHomeRefreshing()
             listingsAdapter.updateData(listings)
             // If a short page doesn't fill the screen the user can't scroll to
             // trigger the next one — keep filling until it does (or pages run out).
@@ -545,16 +563,14 @@ class MainActivity : BaseActivity() {
         }
 
         vm.isEmptyState.observe(this) { empty ->
-            SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshListings)
-            SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshEmpty)
+            stopHomeRefreshing()
             if (empty && pendingCategoryId == null && !isShowingSubGrid && vm.catIdx >= 0) {
                 applyBodyState(BodyState.EMPTY)
             }
         }
 
         vm.errorEvent.observe(this) { msg ->
-            SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshListings)
-            SwipeRefreshHelper.stopRefreshing(binding.swipeRefreshEmpty)
+            stopHomeRefreshing()
             if (msg != null) {
                 androidx.appcompat.app.AlertDialog.Builder(this)
                     .setTitle(getString(R.string.error_data_title))

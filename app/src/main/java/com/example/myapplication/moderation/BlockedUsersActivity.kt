@@ -26,6 +26,7 @@ import com.example.myapplication.utils.HomeHeaderHelper
 import com.example.myapplication.utils.LocaleHelper
 import com.example.myapplication.utils.ModerationDialogs
 import com.example.myapplication.utils.ModerationState
+import com.example.myapplication.utils.SwipeRefreshHelper
 import kotlinx.coroutines.launch
 
 class BlockedUsersActivity : BaseActivity() {
@@ -58,15 +59,26 @@ class BlockedUsersActivity : BaseActivity() {
         binding.rvBlockedUsers.layoutManager = LinearLayoutManager(this)
         binding.rvBlockedUsers.adapter = adapter
 
-        binding.swipeRefresh.setOnRefreshListener { loadBlockedUsers() }
+        binding.swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            if (binding.rvBlockedUsers.visibility == View.VISIBLE) {
+                binding.rvBlockedUsers.canScrollVertically(-1)
+            } else {
+                false
+            }
+        }
+        SwipeRefreshHelper.setup(binding.swipeRefresh) {
+            loadBlockedUsers(isPullToRefresh = true)
+        }
         loadBlockedUsers()
     }
 
-    private fun loadBlockedUsers() {
-        showLoading()
+    private fun loadBlockedUsers(isPullToRefresh: Boolean = false) {
+        if (!isPullToRefresh) {
+            showLoading()
+        }
         lifecycleScope.launch {
             ModerationState.refresh()
-            binding.swipeRefresh.isRefreshing = false
+            SwipeRefreshHelper.stopRefreshing(binding.swipeRefresh)
             val items = ModerationState.cached()
             if (items.isEmpty()) showEmpty() else showList(items)
         }

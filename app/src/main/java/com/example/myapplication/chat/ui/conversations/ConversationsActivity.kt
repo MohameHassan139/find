@@ -318,6 +318,15 @@ class ConversationsActivity : BaseActivity() {
         }
     }
 
+    fun refreshFromTabTap() {
+        binding.rvConversations.stopScroll()
+        binding.rvConversations.scrollToPosition(0)
+        SwipeRefreshHelper.startRefreshing(binding.swipeRefresh, withHaptic = true)
+        viewModel.loadConversations(isPullToRefresh = true) {
+            SwipeRefreshHelper.stopRefreshing(binding.swipeRefresh)
+        }
+    }
+
     private fun showShimmer() {
         binding.shimmerLayout.visibility = View.VISIBLE
         binding.shimmerLayout.startShimmer()
@@ -353,6 +362,9 @@ class ConversationsActivity : BaseActivity() {
         binding.layoutEmpty.visibility = View.GONE
         binding.layoutError.visibility = View.VISIBLE
         binding.tvErrorMessage.text = message
-        binding.btnRetry.setOnClickListener { viewModel.loadConversations() }
+        binding.btnRetry.setOnClickListener {
+            SwipeRefreshHelper.performRefreshHaptic(it)
+            viewModel.loadConversations()
+        }
     }
 }

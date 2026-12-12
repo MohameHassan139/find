@@ -20,6 +20,7 @@ import com.example.myapplication.chat.utils.DateUtils
 import com.example.myapplication.databinding.ActivityListingConversationsBinding
 import com.example.myapplication.utils.AvatarLoader
 import com.example.myapplication.utils.LocaleHelper
+import com.example.myapplication.utils.SwipeRefreshHelper
 import kotlinx.coroutines.launch
 import com.example.myapplication.data.AppContainer
 import com.example.myapplication.data.ApiResult
@@ -53,17 +54,31 @@ class ListingConversationsActivity : BaseActivity() {
 
         binding.tvTitle.text = listingTitle
         binding.btnBack.setOnClickListener { finishWithPop() }
-        binding.swipeRefresh.setOnRefreshListener { loadConversations(listingId) }
+        binding.swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            if (binding.rvConversations.visibility == View.VISIBLE) {
+                binding.rvConversations.canScrollVertically(-1)
+            } else {
+                false
+            }
+        }
+        SwipeRefreshHelper.setup(binding.swipeRefresh) {
+            loadConversations(listingId, isPullToRefresh = true)
+        }
 
         binding.rvConversations.layoutManager = LinearLayoutManager(this)
         loadConversations(listingId)
     }
 
-    private fun loadConversations(listingId: String = intent.getStringExtra(EXTRA_LISTING_ID) ?: "") {
-        showLoading()
+    private fun loadConversations(
+        listingId: String = intent.getStringExtra(EXTRA_LISTING_ID) ?: "",
+        isPullToRefresh: Boolean = false
+    ) {
+        if (!isPullToRefresh) {
+            showLoading()
+        }
         lifecycleScope.launch {
             val result = AppContainer.chat.conversations()
-            binding.swipeRefresh.isRefreshing = false
+            SwipeRefreshHelper.stopRefreshing(binding.swipeRefresh)
             when (result) {
                 is ApiResult.Success -> {
                     val filtered = result.data.filter { it.listingId == listingId }

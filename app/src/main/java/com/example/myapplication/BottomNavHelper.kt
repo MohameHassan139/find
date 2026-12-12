@@ -14,6 +14,7 @@ import com.example.myapplication.data.AppContainer
 import com.example.myapplication.push.FcmService
 import com.example.myapplication.utils.AppBadgeHelper
 import com.example.myapplication.utils.AuthGuard
+import com.example.myapplication.utils.SwipeRefreshHelper
 import com.example.myapplication.widgets.LiquidGlassBottomBar
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.CoroutineScope
@@ -100,6 +101,7 @@ object BottomNavHelper {
             NavScreen.HOME -> {
                 if (current == NavScreen.HOME) {
                     if (activity is MainActivity) {
+                        SwipeRefreshHelper.performRefreshHaptic(activity)
                         activity.resetToHome()
                     }
                     return
@@ -122,7 +124,12 @@ object BottomNavHelper {
                 }
             }
             NavScreen.CHAT -> {
-                if (current == NavScreen.CHAT) return
+                if (current == NavScreen.CHAT) {
+                    if (activity is ConversationsActivity) {
+                        activity.refreshFromTabTap()
+                    }
+                    return
+                }
                 val targetIntent = Intent(activity, ConversationsActivity::class.java)
                 AuthGuard.requireLogin(activity, targetIntent) {
                     activity.startActivity(targetIntent)
