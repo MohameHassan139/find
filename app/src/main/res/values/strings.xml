@@ -221,4 +221,11 @@
     <string name="chat_send_network_failed">Unable to send message. Check your connection</string>
     <string name="chat_not_found">Conversation not found</string>
     <string name="error_unauthorized">Unauthorized</string>
+    <string name="settings_privacy">Privacy Policy</string>
+    <string name="settings_terms">Terms &amp; Conditions</string>
+    <string name="auth_agree_prefix">"I agree to the "</string>
+    <string name="auth_agree_terms">Terms &amp; Conditions</string>
+    <string name="auth_agree_and">" and the "</string>
+    <string name="auth_agree_privacy">Privacy Policy</string>
+    <string name="auth_agree_required">Please agree to the terms first</string>
 </resources>

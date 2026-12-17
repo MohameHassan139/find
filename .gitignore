@@ -18,6 +18,7 @@ local.properties
 /images
 
 # Release signing — never commit the keystore or its credentials
+/keystore
 /keystore/
 
 # Microsoft Office lock files (transient, created while a doc is open elsewhere)

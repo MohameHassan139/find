@@ -120,6 +120,14 @@ class SettingsActivity : BaseActivity() {
                 startWithPush(target)
             }
         }
+
+        // Privacy policy + terms: open for everyone, guests included.
+        findViewById<android.view.View>(R.id.rowPrivacy).setOnClickListener {
+            com.example.myapplication.utils.PolicyLinks.open(this, com.example.myapplication.utils.PolicyLinks.PRIVACY_URL)
+        }
+        findViewById<android.view.View>(R.id.rowTerms).setOnClickListener {
+            com.example.myapplication.utils.PolicyLinks.open(this, com.example.myapplication.utils.PolicyLinks.TERMS_URL)
+        }
     }
 
     private fun setupNightMode() {

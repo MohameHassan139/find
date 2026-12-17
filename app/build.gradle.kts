@@ -27,7 +27,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.finds.app"
+        applicationId = "sa.finds.app"
         minSdk = 24
         targetSdk = 36
         versionCode = (project.property("VERSION_CODE") as String).toInt()

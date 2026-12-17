@@ -228,4 +228,11 @@
     <string name="chat_send_network_failed">تعذر إرسال الرسالة. تحقق من الاتصال</string>
     <string name="chat_not_found">المحادثة غير موجودة</string>
     <string name="error_unauthorized">غير مصرح</string>
+    <string name="settings_privacy">سياسة الخصوصية</string>
+    <string name="settings_terms">الشروط والأحكام</string>
+    <string name="auth_agree_prefix">"أوافق على "</string>
+    <string name="auth_agree_terms">الشروط والأحكام</string>
+    <string name="auth_agree_and">" و"</string>
+    <string name="auth_agree_privacy">سياسة الخصوصية</string>
+    <string name="auth_agree_required">يرجى الموافقة على الشروط أولاً</string>
 </resources>

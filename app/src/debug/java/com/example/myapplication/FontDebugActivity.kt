@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.ComposeView
  * DEBUG ONLY — shows every Find text style (Compose + XML) with the two test
  * sentences, and logs which font file draws the Arabic letters and the digits.
  *
- *   adb shell am start -n com.finds.app/com.example.myapplication.FontDebugActivity
+ *   adb shell am start -n sa.finds.app/com.example.myapplication.FontDebugActivity
  *   adb logcat -s FindFonts
  */
 class FontDebugActivity : AppCompatActivity() {

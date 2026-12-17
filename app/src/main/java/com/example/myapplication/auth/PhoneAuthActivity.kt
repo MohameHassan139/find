@@ -133,6 +133,8 @@ class PhoneAuthActivity : BaseActivity() {
         showPhoneStep()
 
         binding.btnSendOtp.setOnClickListener { handleSendOtp() }
+        TermsConsent.setup(binding.cbTerms, binding.tvTermsConsent) { refreshSendButton() }
+        refreshSendButton()
         binding.btnVerifyOtp.setOnClickListener { handleVerifyOtp() }
         binding.btnChangePhone.setOnClickListener { showPhoneStep() }
         binding.tvResend.setOnClickListener {
@@ -208,7 +210,18 @@ class PhoneAuthActivity : BaseActivity() {
         }
     }
 
+    /** Send button is usable only after the terms box is ticked. */
+    private fun refreshSendButton(loading: Boolean = binding.progressPhone.visibility == View.VISIBLE) {
+        val ok = binding.cbTerms.isChecked
+        binding.btnSendOtp.isEnabled = ok && !loading
+        binding.btnSendOtp.alpha = if (ok) 1f else 0.4f
+    }
+
     private fun handleSendOtp() {
+        if (!binding.cbTerms.isChecked) {
+            toast(R.string.auth_agree_required)
+            return
+        }
         val code = binding.etCountryCode.text.toString().trim()
         val number = binding.etPhone.text.toString().trim()
         if (number.isEmpty()) {
@@ -306,9 +319,9 @@ class PhoneAuthActivity : BaseActivity() {
     }
 
     private fun setPhoneLoading(on: Boolean) {
-        binding.btnSendOtp.isEnabled = !on
         binding.btnSendOtp.text = if (on) "" else getString(R.string.send_otp)
         binding.progressPhone.visibility = if (on) View.VISIBLE else View.GONE
+        refreshSendButton(on)
     }
 
     private fun setOtpLoading(on: Boolean) {

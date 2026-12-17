@@ -107,6 +107,33 @@
                         android:layout_marginStart="8dp" />
                 </LinearLayout>
 
+                <!-- Terms consent: the send button stays off until ticked (store review rule for user content) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layoutDirection="locale">
+
+                    <CheckBox
+                        android:id="@+id/cbTerms"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="48dp"
+                        android:minHeight="48dp"
+                        android:buttonTint="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvTermsConsent"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textSize="14sp"
+                        android:textColor="@color/text_primary"
+                        android:textAlignment="viewStart" />
+                </LinearLayout>
+
                 <!-- Send OTP button -->
                 <FrameLayout
                     android:layout_width="wrap_content"

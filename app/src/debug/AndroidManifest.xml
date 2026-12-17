@@ -3,7 +3,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <!-- Font specimen. Open with:
-             adb shell am start -n com.finds.app/com.example.myapplication.FontDebugActivity -->
+             adb shell am start -n sa.finds.app/com.example.myapplication.FontDebugActivity -->
         <activity
             android:name="com.example.myapplication.FontDebugActivity"
             android:exported="true"
