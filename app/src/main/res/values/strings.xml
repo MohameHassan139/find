@@ -79,6 +79,7 @@
     <string name="enter_phone_number">Enter phone number</string>
     <string name="otp_send_failed">Failed to send code</string>
     <string name="error_server_unreachable">Could not connect to server</string>
+    <string name="offline_showing_saved">No connection. Showing saved ads.</string>
     <string name="enter_verification_code">Enter verification code</string>
     <string name="resend_code">Resend code</string>
     <string name="no_conversations_for_ad">No conversations for this ad</string>

@@ -79,6 +79,7 @@
     <string name="enter_phone_number">أدخل رقم الهاتف</string>
     <string name="otp_send_failed">فشل إرسال الرمز</string>
     <string name="error_server_unreachable">تعذر الاتصال بالخادم</string>
+    <string name="offline_showing_saved">لا يوجد اتصال. نعرض الإعلانات المحفوظة.</string>
     <string name="enter_verification_code">أدخل رمز التحقق</string>
     <string name="resend_code">إعادة إرسال الرمز</string>
     <string name="no_conversations_for_ad">لا توجد محادثات لهذا الإعلان</string>

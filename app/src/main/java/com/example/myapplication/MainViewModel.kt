@@ -226,34 +226,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private var allListingsPool: List<ApiListing> = emptyList()
 
+    /** True once ads from the disk cache are on screen (offline-first start). */
+    private var showingCachedData = false
+
     private fun boot() {
         _isBootLoading.value = true
         viewModelScope.launch(Dispatchers.IO) {
+            // Offline-first: draw the last saved app-data at once, then refresh it.
+            AppContainer.catalog.cachedAppData()?.let { cached ->
+                try {
+                    applyAppData(cached, fromCache = true)
+                } catch (e: org.json.JSONException) {
+                    android.util.Log.w("MainVM", "Ignoring a bad app-data cache", e)
+                }
+            }
             // Single bootstrap call: listings + categories (with nested
             // sub_categories/filter_options) + regions (with nested cities).
             when (val res = AppContainer.catalog.appData()) {
                 is ApiResult.Success -> try {
-                    val data = res.data
-                    allListingsPool = ListingJson.parseList(data.optJSONArray("listings"), reverseImages = true)
-
-                    val catArr = data.optJSONArray("categories") ?: JSONArray()
-                    // Robust filter for duplicate Home
-                    val filtered = parseCategoriesWithSubCategories(catArr).filter {
-                        it.id != 1 && it.id != 0 &&
-                        it.nameAr.trim() != "الرئيسية" &&
-                        it.nameAr.trim() != "الرئيسيه"
-                    }
-
-                    val regionsArr = data.optJSONArray("regions") ?: JSONArray()
-                    val (regions, cities) = parseRegions(regionsArr)
-
-                    withContext(Dispatchers.Main) {
-                        _categories.value = filtered
-                        _regions.value = regions
-                        _allCities.value = cities
-                        _isBootLoading.value = false
-                        if (catIdx == 0) fetchListings(reset = true)
-                    }
+                    applyAppData(res.data, fromCache = false)
                 } catch (e: org.json.JSONException) {
                     android.util.Log.e("MainVM", "Malformed app-data", e)
                     showBootError(R.string.error_occurred)
@@ -266,10 +257,50 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private suspend fun applyAppData(data: JSONObject, fromCache: Boolean) {
+        val pool = ListingJson.parseList(data.optJSONArray("listings"), reverseImages = true)
+
+        val catArr = data.optJSONArray("categories") ?: JSONArray()
+        // Robust filter for duplicate Home
+        val filtered = parseCategoriesWithSubCategories(catArr).filter {
+            it.id != 1 && it.id != 0 &&
+            it.nameAr.trim() != "الرئيسية" &&
+            it.nameAr.trim() != "الرئيسيه"
+        }
+
+        val regionsArr = data.optJSONArray("regions") ?: JSONArray()
+        val (regions, cities) = parseRegions(regionsArr)
+
+        withContext(Dispatchers.Main) {
+            allListingsPool = pool
+            _categories.value = filtered
+            _regions.value = regions
+            _allCities.value = cities
+            _isBootLoading.value = false
+            if (fromCache) {
+                // Saved home ads right away; the network refresh replaces them quietly.
+                if (catIdx == 0 && !isSearching && pool.isNotEmpty()) {
+                    showingCachedData = true
+                    _listings.value = pool
+                    _isEmptyState.value = false
+                }
+            } else if (catIdx == 0) {
+                fetchListings(reset = true, isPullToRefresh = showingCachedData)
+                showingCachedData = false
+            }
+        }
+    }
+
     private suspend fun showBootError(@androidx.annotation.StringRes message: Int) =
         withContext(Dispatchers.Main) {
             _isBootLoading.value = false
-            _errorEvent.value = getApplication<Application>().getString(message)
+            val app = getApplication<Application>()
+            if (showingCachedData) {
+                // Saved ads are on screen: a short note instead of an error dialog.
+                android.widget.Toast.makeText(app, R.string.offline_showing_saved, android.widget.Toast.LENGTH_LONG).show()
+            } else {
+                _errorEvent.value = app.getString(message)
+            }
         }
 
     private fun extractIconName(obj: JSONObject): String? {

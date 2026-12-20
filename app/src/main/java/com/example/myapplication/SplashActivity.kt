@@ -83,9 +83,9 @@ class SplashActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val SPLASH_DURATION_MS = 1700L
-        private const val MARK_SPIN_DURATION_MS = 1000L
-        private const val MARK_SPIN_START_DELAY_MS = 120L
+        private const val SPLASH_DURATION_MS = 900L
+        private const val MARK_SPIN_DURATION_MS = 700L
+        private const val MARK_SPIN_START_DELAY_MS = 60L
     }
 }
 

@@ -16,7 +16,7 @@ import com.example.myapplication.data.repository.NotificationsRepository
  */
 object AppContainer {
     val auth by lazy { AuthRepository(ApiClient.authed, App.instance) }
-    val catalog by lazy { CatalogRepository(ApiClient.public) }
+    val catalog by lazy { CatalogRepository(ApiClient.public, AppDataCache(App.instance)) }
     val listings by lazy { ListingRepository(ApiClient.authed) }
     val favorites by lazy { FavoritesRepository(ApiClient.authed) }
     val chat by lazy { ChatRepository(ApiClient.authed) }
