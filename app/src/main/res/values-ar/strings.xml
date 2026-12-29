@@ -14,6 +14,10 @@
     <string name="menu_share_app">شارك التطبيق</string>
     <string name="menu_about">من نحن</string>
     <string name="menu_contact">تواصل معنا</string>
+    <string name="contact_whatsapp_message">مرحبًا، أحتاج مساعدة في تطبيق فايندز</string>
+    <string name="contact_copy_number">نسخ الرقم</string>
+    <string name="contact_email">إيميل</string>
+    <string name="contact_copied">تم النسخ: %1$s</string>
 
     <!-- Add Ad Screen -->
     <string name="images_label">صور الإعلان:</string>
@@ -214,7 +218,7 @@
     <string name="report_reason_harassment">مضايقة</string>
     <string name="report_reason_other">أخرى</string>
     <string name="no_conversations">لا توجد محادثات</string>
-    <string name="share_app_text">حمّل تطبيق فايندز!</string>
+    <string name="share_app_text">حمّل تطبيق فايندز! https://finds.sa</string>
     <string name="ad_messages_title">رسائل الإعلان</string>
     <string name="error_search_failed">تعذر البحث</string>
     <string name="chat_chip_all">الكل</string>

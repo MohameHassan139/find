@@ -27,7 +27,11 @@ import com.example.myapplication.NavScreen
 import kotlinx.coroutines.launch
 import com.example.myapplication.utils.PriceFormatter
 import com.example.myapplication.utils.RelativeTimeFormatter
+import com.example.myapplication.utils.copyText
 import com.example.myapplication.utils.toast
+import com.example.myapplication.utils.tryOpen
+import com.example.myapplication.utils.tryOpenInWhatsApp
+import com.example.myapplication.utils.whatsAppIntent
 import com.example.myapplication.data.AppContainer
 import com.example.myapplication.data.ApiResult
 import com.example.myapplication.chat.ui.chat.ChatActivity
@@ -375,7 +379,7 @@ class ListingDetailActivity : BaseActivity() {
         setContactButtonState(binding.stickyIvCall, binding.stickyTvCall, callAvailable)
         val onCall: (View) -> Unit = {
             if (callAvailable) {
-                startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+                if (!tryOpen(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))) copyText(phone!!)
             } else {
                 toast(R.string.phone_not_available)
             }
@@ -389,8 +393,7 @@ class ListingDetailActivity : BaseActivity() {
         setContactButtonState(binding.stickyIvWhatsapp, binding.stickyTvWhatsapp, waAvailable)
         val onWhatsapp: (View) -> Unit = {
             if (waAvailable) {
-                val num = phone!!.replace(Regex("[^\\d+]"), "")
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$num")))
+                if (!tryOpenInWhatsApp(whatsAppIntent(phone!!))) copyText(phone)
             } else {
                 toast(R.string.whatsapp_not_available)
             }

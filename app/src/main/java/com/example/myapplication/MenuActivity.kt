@@ -21,7 +21,7 @@ import com.example.myapplication.utils.HomeHeaderHelper
 import com.example.myapplication.SharedCategoriesViewModel
 import androidx.activity.viewModels
 import kotlinx.coroutines.launch
-import com.example.myapplication.utils.toast
+import com.example.myapplication.utils.SupportContact
 import com.example.myapplication.data.AppContainer
 
 class MenuActivity : BaseActivity() {
@@ -102,7 +102,7 @@ class MenuActivity : BaseActivity() {
             startActivity(Intent.createChooser(shareIntent, getString(R.string.menu_share_app)))
         }
         binding.menuContact.setOnClickListener {
-            toast(R.string.menu_contact)
+            SupportContact.open(this)
         }
     }
 

@@ -14,6 +14,10 @@
     <string name="menu_share_app">Share App</string>
     <string name="menu_about">About Us</string>
     <string name="menu_contact">Contact Us</string>
+    <string name="contact_whatsapp_message">Hello, I need help with the Finds app</string>
+    <string name="contact_copy_number">Copy number</string>
+    <string name="contact_email">Email</string>
+    <string name="contact_copied">Copied: %1$s</string>
 
     <!-- Add Ad Screen -->
     <string name="images_label">Ad images:</string>
@@ -207,7 +211,7 @@
     <string name="report_reason_harassment">Harassment</string>
     <string name="report_reason_other">Other</string>
     <string name="no_conversations">No conversations</string>
-    <string name="share_app_text">Check out Finds app!</string>
+    <string name="share_app_text">Check out Finds app! https://finds.sa</string>
     <string name="ad_messages_title">Ad messages</string>
     <string name="error_search_failed">Search failed</string>
     <string name="chat_chip_all">All</string>

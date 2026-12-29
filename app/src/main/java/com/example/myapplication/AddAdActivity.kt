@@ -243,7 +243,13 @@ class AddAdActivity : BaseActivity() {
             }
         }
 
-        binding.llAddImageBtn.setOnClickListener { imagePickerLauncher.launch("image/*") }
+        binding.llAddImageBtn.setOnClickListener {
+            try {
+                imagePickerLauncher.launch("image/*")
+            } catch (_: android.content.ActivityNotFoundException) {
+                toast(R.string.error_generic)
+            }
+        }
         binding.llLocationContainer.setOnClickListener {
             locationPickerLauncher.launch(Intent(this, LocationSelectionActivity::class.java))
         }

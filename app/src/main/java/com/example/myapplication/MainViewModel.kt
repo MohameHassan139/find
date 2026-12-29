@@ -291,6 +291,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** The first page didn't load: the unfiltered home feed keeps the ads we already have. */
+    private fun showFirstPageFailed() {
+        val plainHome = catIdx == 0 && catRegId == null && catCityId == null &&
+            catCityItem == null && catType.isNullOrBlank()
+        val saved = if (plainHome) allListingsPool else emptyList()
+        _listings.value = saved
+        _isEmptyState.value = saved.isEmpty()
+    }
+
     private suspend fun showBootError(@androidx.annotation.StringRes message: Int) =
         withContext(Dispatchers.Main) {
             _isBootLoading.value = false
@@ -609,17 +618,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     // skipping it — currentPage was incremented before the call.
                     withContext(Dispatchers.Main) { currentPage-- }
                 } else {
-                    withContext(Dispatchers.Main) {
-                        _listings.value = emptyList()
-                        _isEmptyState.value = true
-                    }
+                    withContext(Dispatchers.Main) { showFirstPageFailed() }
                 }
             } catch (_: Exception) {
                 if (!reset) withContext(Dispatchers.Main) { currentPage-- }
-                else withContext(Dispatchers.Main) {
-                    _listings.value = emptyList()
-                    _isEmptyState.value = true
-                }
+                else withContext(Dispatchers.Main) { showFirstPageFailed() }
             } finally {
                 // Always clear the loading flags, on every exit path.
                 withContext(Dispatchers.Main) {
